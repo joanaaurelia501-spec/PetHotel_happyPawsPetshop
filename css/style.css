@@ -1,0 +1,243 @@
+/* Happy Paws Petshop — Modern Minimalist Pastel Design System */
+
+:root {
+  --bg-ivory: #FAF9F6;
+  --surface: #FFFFFF;
+  --border-soft: #ECEAE4;
+  --sage: #4E7D71;
+  --sage-dark: #3E665C;
+  --sage-tint: #EAF3F0;
+  --peach: #E08B6B;
+  --peach-tint: #FDF1EC;
+  --ink: #1F2933;
+  --muted: #66707A;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-ivory);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pastel Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pill-kucing { background: #FEF0E8; color: #C0633F; }
+.pill-anjing { background: #EAF3FE; color: #3B71B8; }
+.pill-kelinci { background: #F3EEFD; color: #7353B5; }
+
+.pill-mint { background: #E7F6EE; color: #2A7B52; }
+.pill-amber { background: #FEF5E4; color: #A86A14; }
+.pill-blue { background: #EAF3FE; color: #2F66B0; }
+.pill-rose { background: #FDECEC; color: #B83B3B; }
+.pill-sage { background: #EAF3F0; color: #3E665C; }
+.pill-neutral { background: #F2F0EB; color: #5B636B; }
+
+/* Card & Form Polish */
+.card-pastel {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 1.125rem;
+  box-shadow: 0 1px 2px rgba(31, 41, 51, 0.03);
+}
+
+.card-hover {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(78, 125, 113, 0.14);
+  border-color: #DCE7E3;
+}
+
+.input-pastel {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #E2DFD7;
+  background-color: #FFFFFF;
+  padding: 0.58rem 0.85rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-pastel:focus {
+  outline: none;
+  border-color: var(--sage);
+  box-shadow: 0 0 0 3px rgba(78, 125, 113, 0.14);
+}
+
+.btn-sage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--sage);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-sage:hover { background-color: var(--sage-dark); }
+.btn-sage:active { transform: scale(0.99); }
+
+.btn-peach {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--peach);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 0.75rem;
+  transition: opacity 0.15s ease;
+}
+
+.btn-peach:hover { opacity: 0.92; }
+
+.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: #F4F2EC;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease;
+}
+
+.btn-soft:hover { background-color: #EAE7DF; }
+
+/* WhatsApp Brand Buttons & Floating Consultation Pill */
+.btn-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: #25D366;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 6px 16px -6px rgba(37, 211, 102, 0.55);
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.btn-wa:hover { background-color: #1FA855; transform: translateY(-1px); }
+
+.btn-wa-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background-color: #E7F9EE;
+  color: #15803D;
+  border: 1px solid #BCEFD0;
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.65rem;
+  transition: background-color 0.15s ease;
+}
+.btn-wa-soft:hover { background-color: #D2F4DF; }
+
+.wa-fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1.15rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #25D366 0%, #1CA953 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.875rem;
+  box-shadow: 0 12px 28px -8px rgba(28, 169, 83, 0.65);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.wa-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -8px rgba(28, 169, 83, 0.75);
+}
+
+/* Pastel Mesh Hero & Clay Cards (drpaws.id & anabulku.app inspired) */
+.hero-aura {
+  background-color: #FAF9F6;
+  background-image:
+    radial-gradient(at 12% 18%, rgba(227, 243, 236, 0.85) 0px, transparent 52%),
+    radial-gradient(at 88% 15%, rgba(253, 236, 226, 0.85) 0px, transparent 50%),
+    radial-gradient(at 78% 88%, rgba(241, 235, 254, 0.65) 0px, transparent 48%);
+  border: 1px solid #ECEAE4;
+  border-radius: 1.75rem;
+  box-shadow: 0 18px 45px -24px rgba(78, 125, 113, 0.22);
+}
+
+.card-clay {
+  background: #FFFFFF;
+  border: 1px solid #ECEAE4;
+  border-radius: 1.35rem;
+  box-shadow: 0 10px 30px -16px rgba(31, 41, 51, 0.1);
+}
+
+/* Interactive Tap-to-Select Species Cards (anabulku.app style) */
+.species-card {
+  border: 1.5px solid #ECEAE4;
+  background: #FFFFFF;
+  border-radius: 1rem;
+  padding: 0.75rem 0.6rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.species-card:hover {
+  border-color: #A9C7BF;
+  background: #FAF9F6;
+}
+.species-card.active {
+  border-color: #4E7D71;
+  background: #EAF3F0;
+  box-shadow: 0 0 0 3px rgba(78, 125, 113, 0.14);
+}
+
+/* Chat Bubbles */
+.chat-scroll::-webkit-scrollbar { width: 6px; }
+.chat-scroll::-webkit-scrollbar-thumb { background: #DDD9D0; border-radius: 9999px; }
+
+/* Print styles for receipt */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #FFFFFF !important; }
+  .card-pastel { border: 1px solid #D1D5DB !important; box-shadow: none !important; }
+}
