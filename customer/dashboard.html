@@ -1,0 +1,114 @@
+{% extends "base_customer.html" %}
+{% block title %}Beranda Customer — {{ nama_toko }}{% endblock %}
+
+{% block content %}
+<div class="space-y-7">
+  <!-- Hero Greeting -->
+  <div class="hero-aura p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <div class="flex items-center gap-4">
+      <img src="{{ url_for('static', filename='img/hero-anabul.jpg') }}?v=2" alt="Happy Paws" class="w-16 h-16 rounded-2xl object-cover bg-white border border-[#ECEAE4] hidden sm:block shadow-xs">
+      <div>
+        <span class="pill pill-sage mb-2">{{ tanggal_hari_ini }}</span>
+        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-[#1F2933]">Halo, {{ current_user.get_nama() }}!</h1>
+        <p class="text-sm text-[#56606B] mt-1">Mau booking grooming, titip anabul di Pet Hotel, atau konsultasi via WhatsApp hari ini?</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+      <a href="{{ url_for('customer.pesan_grooming') }}" class="btn-sage">Pesan Grooming</a>
+      <a href="{{ url_for('customer.pesan_hotel') }}" class="btn-peach">Booking Pet Hotel</a>
+      <a href="{{ buat_link_wa(wa_config.wa_admin, 'Halo ' ~ wa_config.wa_nama_admin ~ ', saya ' ~ current_user.get_nama() ~ ' ingin berkonsultasi.') }}" target="_blank" rel="noopener" class="btn-wa">
+        {% with cls='w-4 h-4' %}{% include '_wa_icon.html' %}{% endwith %}
+        <span>Chat WhatsApp</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Ringkasan -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="card-pastel p-4">
+      <p class="text-xs font-medium text-[#66707A]">Pesanan Aktif</p>
+      <p class="font-heading text-2xl font-extrabold text-[#A86A14] mt-1 tabular-nums">{{ customer_badges.pesanan_aktif }}</p>
+      <span class="text-[11px] text-[#9AA2AC]">Grooming &amp; booking hotel</span>
+    </div>
+    <div class="card-pastel p-4">
+      <p class="text-xs font-medium text-[#66707A]">Sedang Menginap</p>
+      <p class="font-heading text-2xl font-extrabold text-[#4E7D71] mt-1 tabular-nums">{{ customer_badges.menginap_aktif }}</p>
+      <span class="text-[11px] text-[#9AA2AC]">Hewan di Pet Hotel</span>
+    </div>
+    <div class="card-pastel p-4">
+      <p class="text-xs font-medium text-[#66707A]">Hewan Terdaftar</p>
+      <p class="font-heading text-2xl font-extrabold text-[#3B71B8] mt-1 tabular-nums">{{ jumlah_hewan }}</p>
+      <a href="{{ url_for('customer.hewan_saya') }}" class="text-[11px] font-semibold text-[#4E7D71] hover:underline">Kelola hewan &rarr;</a>
+    </div>
+    <div class="card-pastel p-4">
+      <p class="text-xs font-medium text-[#66707A]">Balasan Chat Baru</p>
+      <p class="font-heading text-2xl font-extrabold text-[#B83B3B] mt-1 tabular-nums">{{ customer_badges.chat_unread }}</p>
+      <a href="{{ url_for('chat.customer_chat') }}" class="text-[11px] font-semibold text-[#4E7D71] hover:underline">Buka chat &rarr;</a>
+    </div>
+  </div>
+
+  <!-- Paket Grooming -->
+  <div>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-heading text-lg font-bold text-[#1F2933]">Paket Grooming Populer</h2>
+      <a href="{{ url_for('customer.pesan_grooming') }}" class="text-xs font-semibold text-[#4E7D71] hover:underline">Lihat &amp; pesan &rarr;</a>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4">
+      {% for p in paket_list %}
+        {% set judul, _, sub = p['nama'].partition(' – ') %}
+        <div class="card-pastel card-hover p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="font-heading font-bold text-base text-[#1F2933]">{{ judul }}</h3>
+            <p class="text-xs text-[#66707A] mt-0.5">{{ sub or p['kategori'] }}</p>
+            <p class="font-heading text-xl font-extrabold text-[#4E7D71] mt-3 tabular-nums">{{ p['harga']|rupiah }}</p>
+          </div>
+          <a href="{{ url_for('customer.pesan_grooming') }}" class="btn-soft mt-4 w-full text-xs">Pilih Paket</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Aktivitas Terbaru -->
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="card-pastel p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-heading font-bold text-base text-[#1F2933]">Pesanan Grooming Terakhir</h3>
+        <a href="{{ url_for('customer.pesanan_saya', tab='grooming') }}" class="text-xs font-semibold text-[#4E7D71] hover:underline">Semua &rarr;</a>
+      </div>
+      <div class="divide-y divide-[#ECEAE4]">
+        {% for o in pesanan_terbaru %}
+        <div class="py-3 flex items-center justify-between gap-3 text-sm">
+          <div>
+            <p class="font-semibold text-[#1F2933]">{{ o['nama_paket'] }}</p>
+            <p class="text-xs text-[#66707A]">{{ o['hewan'] }} • {{ o['tanggal'] }} {{ o['jam'] }}</p>
+          </div>
+          <span class="pill {{ 'pill-amber' if o['status'] == 'Menunggu' else ('pill-blue' if o['status'] in ('Dikonfirmasi','Diproses') else ('pill-mint' if o['status'] == 'Selesai' else 'pill-rose')) }}">{{ o['status'] }}</span>
+        </div>
+        {% else %}
+        <p class="py-6 text-center text-xs text-[#66707A]">Belum ada pesanan grooming.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card-pastel p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-heading font-bold text-base text-[#1F2933]">Booking Pet Hotel Terakhir</h3>
+        <a href="{{ url_for('customer.pesanan_saya', tab='hotel') }}" class="text-xs font-semibold text-[#4E7D71] hover:underline">Semua &rarr;</a>
+      </div>
+      <div class="divide-y divide-[#ECEAE4]">
+        {% for b in hotel_aktif %}
+        <div class="py-3 flex items-center justify-between gap-3 text-sm">
+          <div>
+            <p class="font-semibold text-[#1F2933]">{{ b['hewan'] }} ({{ b['lama_hari'] }} hari)</p>
+            <p class="text-xs text-[#66707A]">{{ b['tanggal_masuk'] }} s/d {{ b['tanggal_keluar'] }} • Est. {{ b['estimasi_total']|rupiah }}</p>
+          </div>
+          <span class="pill {{ 'pill-amber' if b['status'] == 'Menunggu' else ('pill-blue' if b['status'] == 'Dikonfirmasi' else ('pill-mint' if b['status'] == 'Check-In' else 'pill-rose')) }}">{{ b['status'] }}</span>
+        </div>
+        {% else %}
+        <p class="py-6 text-center text-xs text-[#66707A]">Belum ada booking Pet Hotel.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

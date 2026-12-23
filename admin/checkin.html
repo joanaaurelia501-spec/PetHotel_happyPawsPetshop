@@ -1,0 +1,199 @@
+{% extends "base_admin.html" %}
+{% block title %}Modul 4: Check-In Penitipan — {{ nama_toko }}{% endblock %}
+{% block page_title %}Modul 4 • Transaksi Check-In &amp; Polymorphism{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Antrean Booking Hotel dari Customer -->
+  {% if booking_antrean %}
+  <div class="card-pastel p-5 bg-[#FEF5E4]/50 border-[#F6DCA9]">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <span class="pill pill-amber mb-1">Booking Online Customer</span>
+        <h2 class="font-heading text-base font-bold text-[#1F2933]">Permintaan Penitipan Pet Hotel Siap Check-In</h2>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-3">
+      {% for b in booking_antrean %}
+      <div class="p-3.5 rounded-xl bg-white border border-[#ECEAE4] flex items-center justify-between gap-3">
+        <div class="text-xs">
+          <p class="font-bold text-[#1F2933]">{{ b['hewan'] }} <span class="pill {{ 'pill-kucing' if b['jenis'] == 'Kucing' else ('pill-anjing' if b['jenis'] == 'Anjing' else 'pill-kelinci') }}">{{ b['jenis'] }}</span></p>
+          <p class="text-[#4B5563] mt-0.5">Customer: {{ b['customer'] }} • {{ b['tanggal_masuk'] }} s/d {{ b['tanggal_keluar'] }} ({{ b['lama_hari'] }} hr)</p>
+          <p class="text-[#66707A]">Layanan: {{ b['nama_layanan'] or 'Tanpa layanan' }} • Est: <strong class="tabular-nums">{{ b['estimasi_total']|rupiah }}</strong></p>
+        </div>
+        <a href="{{ url_for('checkin.index', booking_id=b['id']) }}" class="btn-sage text-xs px-3 py-2 shrink-0">Isi ke Form</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Form Check-In + Live Polymorphism Proof -->
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-7 card-pastel p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="pill pill-sage mb-1">Modul 4</span>
+          <h2 class="font-heading text-lg font-bold text-[#1F2933]">Form Check-In Penitipan</h2>
+        </div>
+        {% if prefill %}
+          <span class="pill pill-amber">Dari Booking #{{ prefill['id'] }} ({{ prefill['nama_pemilik'] }})</span>
+        {% endif %}
+      </div>
+
+      <form method="POST" action="{{ url_for('checkin.index') }}" class="space-y-4">
+        {% if prefill %}
+          <input type="hidden" name="booking_id" value="{{ prefill['id'] }}">
+        {% endif %}
+
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Pilih Hewan Peliharaan *</label>
+          <select id="ci-pet" name="pet_id" required class="input-pastel">
+            {% for p in pets %}
+              <option value="{{ p['id'] }}" data-jenis="{{ p['jenis'] }}" data-berat="{{ p['berat_kg'] }}"
+                {{ 'selected' if prefill and prefill['pet_id'] == p['id'] }}>
+                {{ p['nama'] }} — {{ p['jenis'] }} ({{ p['berat_kg'] }} kg) • Pemilik: {{ p['pemilik'] }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Pilih Kandang Kosong *</label>
+            <select id="ci-cage" name="cage_id" required class="input-pastel">
+              <option value="">-- Pilih kandang sesuai jenis --</option>
+              {% for c in cages %}
+                <option value="{{ c['id'] }}" data-jenis="{{ c['jenis_hewan'] }}">{{ c['nomor'] }} ({{ c['jenis_hewan'] }})</option>
+              {% endfor %}
+            </select>
+            <p class="text-[11px] text-[#66707A] mt-1">Kandang otomatis difilter sesuai jenis hewan.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Paket Grooming (Opsional)</label>
+            <select id="ci-service" name="service_id" class="input-pastel">
+              <option value="">Tanpa layanan tambahan</option>
+              {% for s in services %}
+                <option value="{{ s['id'] }}" {{ 'selected' if prefill and prefill['service_id'] == s['id'] }}>
+                  {{ s['nama'] }} — {{ s['harga']|rupiah }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Tanggal Masuk *</label>
+            <input id="ci-masuk" type="date" name="tanggal_masuk" value="{{ default_masuk }}" required class="input-pastel">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Tanggal Keluar *</label>
+            <input id="ci-keluar" type="date" name="tanggal_keluar" value="{{ default_keluar }}" required class="input-pastel">
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="btn-sage w-full py-2.5">Proses Check-In &amp; Kunci Kandang</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Bukti Perhitungan Polymorphism OOP (Siap Screenshot Laporan Gambar 4) -->
+    <div id="ci-poly-box" class="lg:col-span-5 card-pastel p-6 bg-gradient-to-br from-white to-[#EAF3F0]/50">
+      <div class="flex items-center justify-between mb-3">
+        <span class="pill pill-sage">Bukti Polymorphism OOP</span>
+        <code id="poly-kelas" class="text-[11px] font-mono bg-white px-2 py-0.5 rounded border border-[#ECEAE4] text-[#3E665C]">-</code>
+      </div>
+      <h3 class="font-heading text-base font-bold text-[#1F2933]">Rincian Otomatis <code class="text-xs font-mono">hitung_biaya()</code></h3>
+      <p class="text-xs text-[#66707A] mt-0.5">Dihitung langsung oleh method polymorphic di <code class="font-mono">models/hewan.py</code>.</p>
+
+      <div class="mt-4 space-y-2.5 text-sm">
+        <div class="p-3 rounded-xl bg-white border border-[#ECEAE4] space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="text-[#66707A]">Aturan Subclass</span>
+            <span id="poly-ket" class="font-semibold text-[#4E7D71] text-right">-</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span class="text-[#66707A]">Rumus</span>
+            <span id="poly-rumus" class="font-mono text-[#1F2933] text-right">-</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span class="text-[#66707A]">Durasi</span>
+            <span id="poly-lama" class="font-semibold text-[#1F2933]">-</span>
+          </div>
+        </div>
+
+        <div class="flex justify-between pt-2">
+          <span class="text-[#4B5563]">Biaya Menginap</span>
+          <span id="poly-inap" class="font-semibold tabular-nums">Rp 0</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[#4B5563]">Layanan (<span id="poly-layanan-nama" class="text-xs">-</span>)</span>
+          <span id="poly-layanan" class="font-semibold tabular-nums">Rp 0</span>
+        </div>
+        <div class="flex justify-between items-center pt-3 border-t border-[#DCE7E3]">
+          <span class="font-heading font-bold text-[#1F2933]">Total Tagihan</span>
+          <span id="poly-total" class="font-heading text-2xl font-extrabold text-[#4E7D71] tabular-nums">Rp 0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daftar Transaksi Sedang Menginap -->
+  <div class="card-pastel p-6">
+    <h3 class="font-heading text-lg font-bold text-[#1F2933] mb-4">Hewan Sedang Menginap ({{ transaksi_menginap|length }})</h3>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+          <tr>
+            <th class="py-2.5 pr-3">ID</th>
+            <th class="py-2.5 pr-3">Hewan &amp; Pemilik</th>
+            <th class="py-2.5 pr-3">Kandang</th>
+            <th class="py-2.5 pr-3">Masuk – Keluar</th>
+            <th class="py-2.5 pr-3">Lama</th>
+            <th class="py-2.5">Total Biaya</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#ECEAE4]">
+          {% for t in transaksi_menginap %}
+          <tr>
+            <td class="py-3 pr-3 text-xs text-[#66707A] tabular-nums">#{{ t['id'] }}</td>
+            <td class="py-3 pr-3">
+              <p class="font-semibold text-[#1F2933]">{{ t['hewan'] }} <span class="pill {{ 'pill-kucing' if t['jenis'] == 'Kucing' else ('pill-anjing' if t['jenis'] == 'Anjing' else 'pill-kelinci') }}">{{ t['jenis'] }} • {{ t['berat_kg'] }} kg</span></p>
+              <p class="text-xs text-[#66707A]">Pemilik: {{ t['pemilik'] }}</p>
+            </td>
+            <td class="py-3 pr-3"><span class="pill pill-amber">{{ t['kandang'] }} (Terisi)</span></td>
+            <td class="py-3 pr-3 text-xs tabular-nums text-[#4B5563]">{{ t['tanggal_masuk'] }} &rarr; {{ t['tanggal_keluar'] }}</td>
+            <td class="py-3 pr-3 text-xs font-semibold">{{ t['lama_hari'] }} hari</td>
+            <td class="py-3 font-bold text-[#1F2933] tabular-nums">{{ t['total_biaya']|rupiah }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="py-8 text-center text-xs text-[#66707A]">Belum ada transaksi menginap.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const cfg = {
+      petSelectId: 'ci-pet',
+      cageSelectId: 'ci-cage',
+      serviceSelectId: 'ci-service',
+      masukInputId: 'ci-masuk',
+      keluarInputId: 'ci-keluar',
+      outputContainerId: 'ci-poly-box'
+    };
+    ['ci-pet', 'ci-service', 'ci-masuk', 'ci-keluar'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', () => updatePolymorphismPreview(cfg));
+    });
+    updatePolymorphismPreview(cfg);
+  });
+</script>
+{% endblock %}

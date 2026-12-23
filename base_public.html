@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ nama_toko }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 bg-[#FAF9F6]/90 backdrop-blur border-b border-[#ECEAE4]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="{{ url_for('auth.landing') }}" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-[#4E7D71] text-white flex items-center justify-center shadow-xs">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.5 0-7-2.5-7-6 0-2.2 1.8-4.5 3.6-5.7C9.7 8.6 10.8 8 12 8s2.3.6 3.4 1.3C17.2 10.5 19 12.8 19 15c0 3.5-2.5 6-7 6z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="10" cy="4.5" r="1.5" fill="currentColor"/><circle cx="14" cy="4.5" r="1.5" fill="currentColor"/></svg>
+        </span>
+        <div>
+          <span class="font-heading font-bold text-base text-[#1F2933] block leading-tight">{{ nama_toko }}</span>
+          <span class="text-[11px] text-[#66707A] block leading-tight">{{ tagline }}</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[#4B5563]">
+        <a href="{{ url_for('auth.landing') }}#layanan" class="hover:text-[#4E7D71] transition-colors">Paket Grooming</a>
+        <a href="{{ url_for('auth.landing') }}#tarif-hotel" class="hover:text-[#4E7D71] transition-colors">Tarif Pet Hotel</a>
+        <a href="{{ url_for('auth.landing') }}#kalkulator" class="hover:text-[#4E7D71] transition-colors">Simulasi Biaya</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        {% if current_user %}
+          <a href="{{ url_for('customer.dashboard') if current_user.get_role() == 'Customer' else url_for('auth.admin_dashboard') }}" class="btn-sage">
+            Dashboard {{ current_user.get_role() }}
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn-soft">Masuk</a>
+          <a href="{{ url_for('auth.register') }}" class="btn-sage">Daftar</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-[#ECEAE4] bg-white py-8 mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#66707A]">
+      <div>&copy; 2026 {{ nama_toko }} • {{ tagline }}.</div>
+      <div class="flex items-center gap-4">
+        <span>Buka Setiap Hari: 09.00 – 17.00 WIB</span>
+        <a href="{{ buat_link_wa(wa_config.wa_admin, wa_config.wa_pesan_default) }}" target="_blank" rel="noopener" class="font-semibold text-[#15803D] hover:underline">WhatsApp Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Consultation Pill -->
+  {% set wa_fab_url = buat_link_wa(wa_config.wa_admin, wa_config.wa_pesan_default) %}
+  {% if wa_fab_url %}
+  <a href="{{ wa_fab_url }}" target="_blank" rel="noopener" class="wa-fab no-print" title="Konsultasi langsung via WhatsApp">
+    {% with cls='w-4 h-4' %}{% include '_wa_icon.html' %}{% endwith %}
+    <span>Konsultasi WA</span>
+  </a>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,202 @@
+{% extends "base_admin.html" %}
+{% block title %}Modul 5: Check-Out & Kasir — {{ nama_toko }}{% endblock %}
+{% block page_title %}Modul 5 • Check-Out, Status Layanan &amp; Rekap Pendapatan{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Rekap Pendapatan -->
+  <div class="grid sm:grid-cols-3 gap-4">
+    <div class="card-pastel p-5 bg-[#EAF3F0]/60">
+      <p class="text-xs font-semibold text-[#3E665C]">Total Pendapatan Gabungan</p>
+      <p class="font-heading text-2xl font-extrabold text-[#3E665C] mt-1 tabular-nums">{{ pendapatan_total|rupiah }}</p>
+      <p class="text-[11px] text-[#4E7D71] mt-0.5">Penitipan + Grooming Online selesai</p>
+    </div>
+    <div class="card-pastel p-5">
+      <p class="text-xs font-semibold text-[#66707A]">Pendapatan Pet Hotel ({{ jumlah_selesai }} transaksi)</p>
+      <p class="font-heading text-2xl font-extrabold text-[#1F2933] mt-1 tabular-nums">{{ pendapatan_hotel|rupiah }}</p>
+      <p class="text-[11px] text-[#9AA2AC] mt-0.5">Dari transaksi Check-Out selesai</p>
+    </div>
+    <div class="card-pastel p-5">
+      <p class="text-xs font-semibold text-[#66707A]">Pendapatan Grooming Online</p>
+      <p class="font-heading text-2xl font-extrabold text-[#1F2933] mt-1 tabular-nums">{{ pendapatan_grooming|rupiah }}</p>
+      <p class="text-[11px] text-[#9AA2AC] mt-0.5">Dari pesanan grooming berstatus Selesai</p>
+    </div>
+  </div>
+
+  <!-- Transaksi Aktif (Menginap) -->
+  <div class="card-pastel p-6">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="font-heading text-lg font-bold text-[#1F2933]">Transaksi Aktif ({{ transaksi_aktif|length }})</h2>
+        <p class="text-xs text-[#66707A]">Perbarui status layanan (Menunggu &rarr; Dikerjakan &rarr; Selesai) dan proses pembayaran Check-Out.</p>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+          <tr>
+            <th class="py-2.5 pr-3">ID / Hewan</th>
+            <th class="py-2.5 pr-3">Kandang</th>
+            <th class="py-2.5 pr-3">Jadwal Keluar</th>
+            <th class="py-2.5 pr-3">Total Tagihan</th>
+            <th class="py-2.5 pr-3">Status Layanan</th>
+            <th class="py-2.5 text-right">Pembayaran</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#ECEAE4]">
+          {% for t in transaksi_aktif %}
+          <tr>
+            <td class="py-3.5 pr-3">
+              <p class="font-semibold text-[#1F2933]">#{{ t['id'] }} • {{ t['hewan'] }} ({{ t['jenis'] }})</p>
+              <p class="text-xs text-[#66707A]">{{ t['pemilik'] }} • {{ t['telepon'] }}</p>
+            </td>
+            <td class="py-3.5 pr-3"><span class="pill pill-amber">{{ t['kandang'] }}</span></td>
+            <td class="py-3.5 pr-3 text-xs tabular-nums text-[#4B5563]">{{ t['tanggal_keluar'] }} ({{ t['lama_hari'] }} hr)</td>
+            <td class="py-3.5 pr-3 font-bold text-[#1F2933] tabular-nums">{{ t['total_biaya']|rupiah }}</td>
+            <td class="py-3.5 pr-3">
+              {% if t['service_id'] %}
+              <form method="POST" action="{{ url_for('checkout.update_status_layanan', tid=t['id']) }}" class="flex items-center gap-1.5">
+                <select name="status_layanan" class="input-pastel py-1 px-2 text-xs w-32">
+                  {% for st in ('Menunggu', 'Dikerjakan', 'Selesai') %}
+                    <option value="{{ st }}" {{ 'selected' if t['status_layanan'] == st }}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn-soft py-1 px-2.5 text-xs">Simpan</button>
+              </form>
+              <p class="text-[11px] text-[#66707A] mt-0.5">{{ t['nama_layanan'] }}</p>
+              {% else %}
+                <span class="pill pill-neutral">Tidak Ada Layanan</span>
+              {% endif %}
+            </td>
+            <td class="py-3.5 text-right space-x-1.5 whitespace-nowrap">
+              {% set wa_co = buat_link_wa(t['telepon'], 'Halo Kak ' ~ t['pemilik'] ~ ', update dari Happy Paws Petshop: ' ~ t['hewan'] ~ ' di kandang ' ~ t['kandang'] ~ ' berstatus layanan ' ~ t['status_layanan'] ~ ' (jadwal keluar ' ~ t['tanggal_keluar'] ~ ').') %}
+              {% if wa_co %}
+                <a href="{{ wa_co }}" target="_blank" rel="noopener" class="btn-wa-soft">WA</a>
+              {% endif %}
+              <button type="button"
+                onclick="bukaModalBayar({{ t['id'] }}, '{{ t['hewan']|e }}', '{{ t['kandang'] }}', {{ t['total_biaya'] }})"
+                class="btn-sage text-xs px-3.5 py-2">
+                Bayar &amp; Check-Out
+              </button>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="py-8 text-center text-xs text-[#66707A]">Tidak ada transaksi aktif saat ini.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Riwayat Transaksi Selesai -->
+  <div class="card-pastel p-6">
+    <h3 class="font-heading text-base font-bold text-[#1F2933] mb-4">Riwayat Transaksi Selesai</h3>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+          <tr>
+            <th class="py-2.5 pr-3">ID</th>
+            <th class="py-2.5 pr-3">Hewan &amp; Pemilik</th>
+            <th class="py-2.5 pr-3">Kandang</th>
+            <th class="py-2.5 pr-3">Total</th>
+            <th class="py-2.5 pr-3">Dibayar / Kembali</th>
+            <th class="py-2.5 text-right">Struk</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#ECEAE4]">
+          {% for s in transaksi_selesai %}
+          <tr>
+            <td class="py-3 pr-3 text-xs text-[#66707A] tabular-nums">#{{ s['id'] }}</td>
+            <td class="py-3 pr-3">
+              <p class="font-semibold text-[#1F2933]">{{ s['hewan'] }}</p>
+              <p class="text-xs text-[#66707A]">{{ s['pemilik'] }}</p>
+            </td>
+            <td class="py-3 pr-3"><span class="pill pill-mint">{{ s['kandang'] }} (Kosong)</span></td>
+            <td class="py-3 pr-3 font-bold tabular-nums">{{ s['total_biaya']|rupiah }}</td>
+            <td class="py-3 pr-3 text-xs tabular-nums text-[#4B5563]">
+              {{ (s['jumlah_bayar'] or 0)|rupiah }} / Kembali {{ (s['kembalian'] or 0)|rupiah }}
+            </td>
+            <td class="py-3 text-right">
+              <a href="{{ url_for('checkout.struk', tid=s['id']) }}" class="text-xs font-semibold text-[#4E7D71] hover:underline">Cetak Struk</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="py-6 text-center text-xs text-[#66707A]">Belum ada transaksi yang selesai.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pembayaran Check-Out -->
+<div id="modal-bayar" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+  <div class="card-pastel max-w-md w-full p-6 bg-white">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-heading text-lg font-bold text-[#1F2933]">Proses Pembayaran Check-Out</h3>
+      <button type="button" onclick="tutupModalBayar()" class="text-[#66707A] text-xl font-bold">&times;</button>
+    </div>
+
+    <div class="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#ECEAE4] text-sm space-y-1 mb-4">
+      <p class="text-xs text-[#66707A]">Transaksi <strong id="mb-info" class="text-[#1F2933]">-</strong></p>
+      <div class="flex justify-between items-center pt-1">
+        <span>Total Tagihan</span>
+        <span id="mb-total" class="font-heading text-xl font-extrabold text-[#4E7D71] tabular-nums">Rp 0</span>
+      </div>
+    </div>
+
+    <form id="form-bayar" method="POST" action="" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-[#4B5563] mb-1">Jumlah Pembayaran (Rp) *</label>
+        <input id="mb-input" type="number" name="jumlah_bayar" min="0" required class="input-pastel text-base font-semibold tabular-nums">
+      </div>
+      <div class="flex items-center justify-between text-sm p-3 rounded-xl bg-[#EAF3F0]/60">
+        <span class="font-medium text-[#3E665C]">Kembalian</span>
+        <span id="mb-kembali" class="font-heading font-bold text-[#3E665C] tabular-nums">Rp 0</span>
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="btn-sage flex-1 py-2.5">Selesaikan &amp; Kosongkan Kandang</button>
+        <button type="button" onclick="tutupModalBayar()" class="btn-soft">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let currentTotalTagihan = 0;
+  function bukaModalBayar(id, hewan, kandang, total) {
+    currentTotalTagihan = Number(total);
+    document.getElementById('mb-info').textContent = `#${id} • ${hewan} (Kandang ${kandang})`;
+    document.getElementById('mb-total').textContent = formatRupiahJS(total);
+    document.getElementById('form-bayar').action = `/admin/checkout/${id}/bayar`;
+    const input = document.getElementById('mb-input');
+    input.value = total;
+    hitungKembalian();
+    const modal = document.getElementById('modal-bayar');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    input.focus();
+  }
+  function tutupModalBayar() {
+    const modal = document.getElementById('modal-bayar');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  function hitungKembalian() {
+    const bayar = Number(document.getElementById('mb-input').value || 0);
+    const diff = bayar - currentTotalTagihan;
+    const label = document.getElementById('mb-kembali');
+    if (diff < 0) {
+      label.textContent = 'Kurang ' + formatRupiahJS(Math.abs(diff));
+      label.classList.add('text-[#B83B3B]');
+    } else {
+      label.textContent = formatRupiahJS(diff);
+      label.classList.remove('text-[#B83B3B]');
+    }
+  }
+  document.getElementById('mb-input').addEventListener('input', hitungKembalian);
+</script>
+{% endblock %}

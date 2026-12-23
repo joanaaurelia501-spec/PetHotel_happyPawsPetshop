@@ -1,0 +1,109 @@
+{% extends "base_admin.html" %}
+{% block title %}Chat Konsultasi & WhatsApp — {{ nama_toko }}{% endblock %}
+{% block page_title %}Chat Konsultasi &amp; Integrasi WhatsApp{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+  <!-- Pengaturan WhatsApp Toko -->
+  <div class="card-pastel p-5 bg-gradient-to-r from-white to-[#E7F9EE]/40">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+      <div>
+        <span class="pill pill-mint mb-1">Integrasi WhatsApp</span>
+        <h2 class="font-heading font-bold text-base text-[#1F2933]">Pengaturan Nomor WhatsApp Konsultasi Toko</h2>
+      </div>
+      <span class="text-xs text-[#66707A] tabular-nums">Aktif: <strong>+{{ wa_config.wa_admin }}</strong></span>
+    </div>
+
+    <form method="POST" action="{{ url_for('chat.update_whatsapp_config') }}" class="grid md:grid-cols-12 gap-3 items-end">
+      <div class="md:col-span-3">
+        <label class="block text-xs font-semibold text-[#4B5563] mb-1">No. WhatsApp Admin *</label>
+        <input type="text" name="wa_admin" value="{{ wa_config.wa_admin }}" required placeholder="6281234567890" class="input-pastel tabular-nums">
+      </div>
+      <div class="md:col-span-3">
+        <label class="block text-xs font-semibold text-[#4B5563] mb-1">Nama Tampilan Admin</label>
+        <input type="text" name="wa_nama_admin" value="{{ wa_config.wa_nama_admin }}" placeholder="Admin Happy Paws" class="input-pastel">
+      </div>
+      <div class="md:col-span-4">
+        <label class="block text-xs font-semibold text-[#4B5563] mb-1">Pesan Pembuka Default</label>
+        <input type="text" name="wa_pesan_default" value="{{ wa_config.wa_pesan_default }}" class="input-pastel">
+      </div>
+      <div class="md:col-span-2">
+        <button type="submit" class="btn-sage w-full">Simpan WA</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Split-View Chat Web + Tombol Balas WA -->
+  <div class="card-pastel overflow-hidden grid lg:grid-cols-12 min-h-[520px]">
+    <!-- Daftar Customer -->
+    <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#ECEAE4] bg-white">
+      <div class="p-4 border-b border-[#ECEAE4]">
+        <h2 class="font-heading font-bold text-sm text-[#1F2933]">Daftar Customer</h2>
+        <p class="text-[11px] text-[#66707A]">Pilih customer untuk membalas via web atau WhatsApp.</p>
+      </div>
+      <div class="divide-y divide-[#ECEAE4] max-h-[460px] overflow-y-auto">
+        {% for c in customers %}
+        <a href="{{ url_for('chat.admin_chat', customer_id=c['id']) }}"
+           class="flex items-center justify-between gap-3 p-4 hover:bg-[#FAF9F6] transition-colors {{ 'bg-[#EAF3F0]/60' if selected_id == c['id'] }}">
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-[#1F2933] truncate">{{ c['nama'] }} <span class="text-xs font-normal text-[#66707A]">@{{ c['username'] }}</span></p>
+            <p class="text-xs text-[#66707A] truncate mt-0.5">{{ c['cuplikan'] or 'Belum ada pesan' }}</p>
+          </div>
+          {% if c['baru'] > 0 %}
+            <span class="pill pill-rose shrink-0">{{ c['baru'] }}</span>
+          {% endif %}
+        </a>
+        {% else %}
+        <p class="p-6 text-xs text-center text-[#66707A]">Belum ada akun customer.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Ruang Percakapan -->
+    <div class="lg:col-span-8 flex flex-col bg-[#FAF9F6]">
+      {% if selected_customer %}
+        {% set wa_cust_link = buat_link_wa(selected_customer['telepon'], 'Halo Kak ' ~ selected_customer['nama'] ~ ', saya ' ~ wa_config.wa_nama_admin ~ ' dari Happy Paws Petshop. Menindaklanjuti konsultasi Anda di website:') %}
+        <div class="px-5 py-3.5 bg-white border-b border-[#ECEAE4] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-[#1F2933]">{{ selected_customer['nama'] }}</h3>
+            <p class="text-[11px] text-[#66707A]">@{{ selected_customer['username'] }} • Telp: {{ selected_customer['telepon'] or '-' }}</p>
+          </div>
+          {% if wa_cust_link %}
+          <a href="{{ wa_cust_link }}" target="_blank" rel="noopener" class="btn-wa text-xs py-2 px-3.5">
+            {% with cls='w-3.5 h-3.5' %}{% include '_wa_icon.html' %}{% endwith %}
+            <span>Balas via WhatsApp</span>
+          </a>
+          {% endif %}
+        </div>
+
+        <div id="admin-chat-box" class="flex-1 p-5 overflow-y-auto chat-scroll max-h-[380px]"></div>
+
+        <form id="admin-chat-form" class="p-4 bg-white border-t border-[#ECEAE4] flex items-center gap-2.5">
+          <input id="admin-chat-input" type="text" maxlength="1000" required placeholder="Tulis balasan untuk {{ selected_customer['nama'] }}..." class="input-pastel flex-1">
+          <button type="submit" class="btn-sage px-5">Kirim</button>
+        </form>
+      {% else %}
+        <div class="flex-1 flex items-center justify-center text-sm text-[#66707A] p-8">
+          Pilih customer di sebelah kiri untuk memulai percakapan.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if selected_customer %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    initChatRoom({
+      roleSaya: 'Admin',
+      customerId: {{ selected_customer['id'] }},
+      messagesBoxId: 'admin-chat-box',
+      formId: 'admin-chat-form',
+      inputId: 'admin-chat-input'
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

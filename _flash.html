@@ -1,0 +1,18 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="space-y-2 mb-5 no-print">
+      {% for category, message in messages %}
+        {% set styles = {
+          'success': 'bg-[#E7F6EE] text-[#226241] border-[#BBE5CE]',
+          'warning': 'bg-[#FEF5E4] text-[#8F580D] border-[#F6DCA9]',
+          'danger': 'bg-[#FDECEC] text-[#9E2F2F] border-[#F5C2C2]',
+          'info': 'bg-[#EAF3FE] text-[#285696] border-[#C2DCFA]'
+        } %}
+        <div data-auto-dismiss class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm font-medium {{ styles.get(category, styles['info']) }}">
+          <span>{{ message }}</span>
+          <button type="button" onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100 text-xs font-bold px-1">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

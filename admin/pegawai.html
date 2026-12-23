@@ -1,0 +1,116 @@
+{% extends "base_admin.html" %}
+{% block title %}Modul 1: Kelola Pegawai — {{ nama_toko }}{% endblock %}
+{% block page_title %}Modul 1 • Manajemen Pegawai &amp; Groomer{% endblock %}
+
+{% block content %}
+<div class="grid lg:grid-cols-12 gap-6 items-start">
+  <!-- Form Tambah / Ubah -->
+  <div class="lg:col-span-4 card-pastel p-6">
+    <span class="pill pill-sage mb-2">Khusus Admin</span>
+    <h2 id="form-pegawai-judul" class="font-heading text-lg font-bold text-[#1F2933]">Tambah Pegawai Baru</h2>
+    <p class="text-xs text-[#66707A] mt-1 mb-4">Kelola akun staf operasional dan groomer toko.</p>
+
+    <form id="form-pegawai" method="POST" action="{{ url_for('auth.tambah_pegawai') }}" class="space-y-3.5">
+      <div>
+        <label class="block text-xs font-semibold text-[#4B5563] mb-1">Nama Lengkap *</label>
+        <input id="peg-nama" type="text" name="nama" required placeholder="Nama staf" class="input-pastel">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#4B5563] mb-1">Username *</label>
+        <input id="peg-username" type="text" name="username" required placeholder="Username login" class="input-pastel">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#4B5563] mb-1">Peran (Role) *</label>
+        <select id="peg-role" name="role" class="input-pastel">
+          <option value="Pegawai">Pegawai</option>
+          <option value="Groomer">Groomer</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+      <div>
+        <label id="peg-pass-label" class="block text-xs font-semibold text-[#4B5563] mb-1">Password (min. 6 karakter) *</label>
+        <input id="peg-password" type="password" name="password" required minlength="6" placeholder="••••••••" class="input-pastel">
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="peg-submit" type="submit" class="btn-sage flex-1">Simpan Pegawai</button>
+        <button type="button" onclick="resetFormPegawai()" class="btn-soft">Reset</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Daftar Pegawai -->
+  <div class="lg:col-span-8 card-pastel p-6">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="font-heading text-lg font-bold text-[#1F2933]">Daftar Staf Aktif</h2>
+        <p class="text-xs text-[#66707A]">Klik Ubah untuk mengisi form di sebelah kiri.</p>
+      </div>
+      <span class="pill pill-neutral">{{ pegawai_list|length }} Akun</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+          <tr>
+            <th class="py-2.5 pr-3">ID</th>
+            <th class="py-2.5 pr-3">Nama</th>
+            <th class="py-2.5 pr-3">Username</th>
+            <th class="py-2.5 pr-3">Role</th>
+            <th class="py-2.5 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#ECEAE4]">
+          {% for row in pegawai_list %}
+          <tr>
+            <td class="py-3 pr-3 text-xs text-[#66707A] tabular-nums">#{{ row['id'] }}</td>
+            <td class="py-3 pr-3 font-semibold text-[#1F2933]">{{ row['nama'] }}</td>
+            <td class="py-3 pr-3 text-xs text-[#4B5563]">@{{ row['username'] }}</td>
+            <td class="py-3 pr-3">
+              <span class="pill {{ 'pill-sage' if row['role'] == 'Admin' else ('pill-blue' if row['role'] == 'Pegawai' else 'pill-kelinci') }}">{{ row['role'] }}</span>
+            </td>
+            <td class="py-3 text-right space-x-2 whitespace-nowrap">
+              <button type="button"
+                onclick="editPegawai({{ row['id'] }}, '{{ row['nama']|e }}', '{{ row['username']|e }}', '{{ row['role'] }}')"
+                class="text-xs font-semibold text-[#4E7D71] hover:underline">Ubah</button>
+              {% if row['id'] != current_user.get_id() %}
+              <form method="POST" action="{{ url_for('auth.hapus_pegawai', uid=row['id']) }}" class="inline" onsubmit="return confirm('Hapus akun pegawai {{ row['nama'] }}?')">
+                <button type="submit" class="text-xs font-semibold text-[#B83B3B] hover:underline">Hapus</button>
+              </form>
+              {% else %}
+              <span class="text-[11px] text-[#9AA2AC]">(Aktif)</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function editPegawai(id, nama, username, role) {
+    document.getElementById('form-pegawai-judul').textContent = 'Ubah Data Pegawai #' + id;
+    document.getElementById('form-pegawai').action = '/admin/pegawai/' + id + '/ubah';
+    document.getElementById('peg-nama').value = nama;
+    document.getElementById('peg-username').value = username;
+    document.getElementById('peg-role').value = role;
+    const pass = document.getElementById('peg-password');
+    pass.value = '';
+    pass.required = false;
+    document.getElementById('peg-pass-label').textContent = 'Password Baru (kosongkan jika tetap)';
+    document.getElementById('peg-submit').textContent = 'Simpan Perubahan';
+  }
+  function resetFormPegawai() {
+    document.getElementById('form-pegawai-judul').textContent = 'Tambah Pegawai Baru';
+    document.getElementById('form-pegawai').action = "{{ url_for('auth.tambah_pegawai') }}";
+    document.getElementById('form-pegawai').reset();
+    const pass = document.getElementById('peg-password');
+    pass.required = true;
+    document.getElementById('peg-pass-label').textContent = 'Password (min. 6 karakter) *';
+    document.getElementById('peg-submit').textContent = 'Simpan Pegawai';
+  }
+</script>
+{% endblock %}

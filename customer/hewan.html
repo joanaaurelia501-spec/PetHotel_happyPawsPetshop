@@ -1,0 +1,117 @@
+{% extends "base_customer.html" %}
+{% block title %}Hewan Saya — {{ nama_toko }}{% endblock %}
+
+{% block content %}
+<div class="grid lg:grid-cols-12 gap-6 items-start">
+  <div class="lg:col-span-4 card-pastel p-6">
+    <h1 id="ch-judul" class="font-heading text-lg font-bold text-[#1F2933]">Tambah Hewan Peliharaan</h1>
+    <p class="text-xs text-[#66707A] mt-0.5 mb-4">Daftarkan hewan Anda untuk mempermudah pemesanan grooming &amp; Pet Hotel.</p>
+
+    <form id="form-cust-hewan" method="POST" action="{{ url_for('customer.tambah_hewan') }}" class="space-y-3.5">
+      <div>
+        <label class="block text-xs font-semibold text-[#4B5563] mb-1">Nama Hewan *</label>
+        <input id="ch-nama" type="text" name="nama" required placeholder="Contoh: Milo" class="input-pastel">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Jenis *</label>
+          <select id="ch-jenis" name="jenis" required class="input-pastel">
+            <option value="Kucing">Kucing</option>
+            <option value="Anjing">Anjing</option>
+            <option value="Kelinci">Kelinci</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Ras *</label>
+          <input id="ch-ras" type="text" name="ras" required placeholder="Domestik / Persia" class="input-pastel">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Umur (tahun) *</label>
+          <input id="ch-umur" type="number" name="umur" min="0" required class="input-pastel">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Berat (kg) *</label>
+          <input id="ch-berat" type="number" step="0.1" min="0.1" name="berat_kg" required class="input-pastel">
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="ch-submit" type="submit" class="btn-sage flex-1">Simpan Hewan</button>
+        <button type="button" onclick="resetCustHewan()" class="btn-soft">Reset</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="lg:col-span-8 card-pastel p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-heading text-lg font-bold text-[#1F2933]">Daftar Hewan Saya ({{ pets|length }})</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      {% for p in pets %}
+      {% set band = 'bg-[#FEF0E8]/70' if p['jenis'] == 'Kucing' else ('bg-[#EAF3FE]/70' if p['jenis'] == 'Anjing' else 'bg-[#F3EEFD]/70') %}
+      <div class="card-clay overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="px-4 py-3 {{ band }} flex items-center justify-between border-b border-[#ECEAE4]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-white/90 font-heading font-extrabold text-sm text-[#1F2933] flex items-center justify-center shadow-xs">{{ p['nama'][:1]|upper }}</span>
+              <div>
+                <h3 class="font-heading font-bold text-base text-[#1F2933] leading-tight">{{ p['nama'] }}</h3>
+                <p class="text-[11px] text-[#66707A]">Kartu Digital Anabul</p>
+              </div>
+            </div>
+            <span class="pill {{ 'pill-kucing' if p['jenis'] == 'Kucing' else ('pill-anjing' if p['jenis'] == 'Anjing' else 'pill-kelinci') }}">{{ p['jenis'] }}</span>
+          </div>
+          <div class="p-4 space-y-2">
+            <p class="text-xs text-[#66707A]">Ras: <strong class="text-[#1F2933]">{{ p['ras'] }}</strong></p>
+            <div class="flex flex-wrap gap-2 text-xs tabular-nums">
+              <span class="px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#ECEAE4] text-[#4B5563]">Umur: <strong>{{ p['umur'] }} th</strong></span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#ECEAE4] text-[#4B5563]">Berat: <strong>{{ p['berat_kg'] }} kg</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="px-4 py-3 bg-[#FAF9F6]/70 border-t border-[#ECEAE4] flex items-center justify-between">
+          <div class="flex gap-2">
+            <a href="{{ url_for('customer.pesan_grooming') }}" class="text-[11px] font-semibold text-[#4E7D71] hover:underline">Grooming</a>
+            <span class="text-[#D1D5DB]">&bull;</span>
+            <a href="{{ url_for('customer.pesan_hotel') }}" class="text-[11px] font-semibold text-[#C0633F] hover:underline">Pet Hotel</a>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="editCustHewan({{ p['id'] }}, '{{ p['nama']|e }}', '{{ p['jenis'] }}', '{{ p['ras']|e }}', {{ p['umur'] }}, {{ p['berat_kg'] }})" class="text-xs font-semibold text-[#4E7D71] hover:underline">Ubah</button>
+            <form method="POST" action="{{ url_for('customer.hapus_hewan', pid=p['id']) }}" onsubmit="return confirm('Hapus data {{ p['nama'] }}?')">
+              <button type="submit" class="text-xs font-semibold text-[#B83B3B] hover:underline">Hapus</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="sm:col-span-2 py-10 text-center text-sm text-[#66707A]">
+        Anda belum menambahkan hewan peliharaan. Gunakan form di sebelah kiri.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function editCustHewan(id, nama, jenis, ras, umur, berat) {
+    document.getElementById('ch-judul').textContent = 'Ubah Data ' + nama;
+    document.getElementById('form-cust-hewan').action = '/customer/hewan/' + id + '/ubah';
+    document.getElementById('ch-nama').value = nama;
+    document.getElementById('ch-jenis').value = jenis;
+    document.getElementById('ch-ras').value = ras;
+    document.getElementById('ch-umur').value = umur;
+    document.getElementById('ch-berat').value = berat;
+    document.getElementById('ch-submit').textContent = 'Simpan Perubahan';
+  }
+  function resetCustHewan() {
+    document.getElementById('ch-judul').textContent = 'Tambah Hewan Peliharaan';
+    document.getElementById('form-cust-hewan').action = "{{ url_for('customer.tambah_hewan') }}";
+    document.getElementById('form-cust-hewan').reset();
+    document.getElementById('ch-submit').textContent = 'Simpan Hewan';
+  }
+</script>
+{% endblock %}

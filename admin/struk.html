@@ -1,0 +1,60 @@
+{% extends "base_admin.html" %}
+{% block title %}Struk Transaksi #{{ tx['id'] }} — {{ nama_toko }}{% endblock %}
+{% block page_title %}Struk Pembayaran #{{ tx['id'] }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto space-y-4">
+  <div class="flex items-center justify-between no-print">
+    <a href="{{ url_for('checkout.index') }}" class="btn-soft">&larr; Kembali ke Check-Out</a>
+    <button type="button" onclick="window.print()" class="btn-sage">Cetak Struk</button>
+  </div>
+
+  <div class="card-pastel p-8 bg-white">
+    <div class="text-center border-b border-dashed border-[#D6D3CB] pb-5 mb-5">
+      <h2 class="font-heading text-xl font-extrabold text-[#1F2933]">{{ nama_toko }}</h2>
+      <p class="text-xs text-[#66707A]">{{ tagline }} • Nota Transaksi #{{ tx['id'] }}</p>
+      <span class="pill pill-mint mt-2">{{ tx['status'] }}</span>
+    </div>
+
+    <div class="space-y-2 text-sm border-b border-dashed border-[#D6D3CB] pb-4 mb-4">
+      <div class="flex justify-between"><span class="text-[#66707A]">Pemilik</span><span class="font-semibold">{{ tx['pemilik'] }} ({{ tx['telepon'] }})</span></div>
+      <div class="flex justify-between"><span class="text-[#66707A]">Hewan</span><span class="font-semibold">{{ tx['hewan'] }} ({{ tx['jenis'] }} • {{ tx['berat_kg'] }} kg)</span></div>
+      <div class="flex justify-between"><span class="text-[#66707A]">Kandang</span><span>{{ tx['kandang'] }}</span></div>
+      <div class="flex justify-between"><span class="text-[#66707A]">Tanggal</span><span class="tabular-nums">{{ tx['tanggal_masuk'] }} s/d {{ tx['tanggal_keluar'] }} ({{ tx['lama_hari'] }} hr)</span></div>
+    </div>
+
+    <div class="space-y-2 text-sm border-b border-dashed border-[#D6D3CB] pb-4 mb-4">
+      <div class="flex justify-between">
+        <div>
+          <p class="font-medium">Biaya Menginap</p>
+          <p class="text-[11px] text-[#66707A]">{{ rincian['keterangan'] }} ({{ rincian['rumus'] }})</p>
+        </div>
+        <span class="font-semibold tabular-nums">{{ tx['biaya_menginap']|rupiah }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span>Layanan ({{ tx['nama_layanan'] or 'Tidak ada' }})</span>
+        <span class="font-semibold tabular-nums">{{ tx['biaya_layanan']|rupiah }}</span>
+      </div>
+    </div>
+
+    <div class="space-y-1.5 text-sm">
+      <div class="flex justify-between text-base font-heading font-bold text-[#1F2933]">
+        <span>Total Tagihan</span>
+        <span class="tabular-nums">{{ tx['total_biaya']|rupiah }}</span>
+      </div>
+      <div class="flex justify-between text-[#4B5563]">
+        <span>Jumlah Dibayar</span>
+        <span class="tabular-nums">{{ (tx['jumlah_bayar'] or 0)|rupiah }}</span>
+      </div>
+      <div class="flex justify-between font-semibold text-[#4E7D71]">
+        <span>Kembalian</span>
+        <span class="tabular-nums">{{ (tx['kembalian'] or 0)|rupiah }}</span>
+      </div>
+    </div>
+
+    <p class="text-center text-[11px] text-[#9AA2AC] mt-6 pt-4 border-t border-[#ECEAE4]">
+      Terima kasih telah mempercayakan hewan kesayangan Anda di {{ nama_toko }}.
+    </p>
+  </div>
+</div>
+{% endblock %}

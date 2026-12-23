@@ -1,0 +1,58 @@
+{% extends "base_public.html" %}
+{% block title %}Daftar Customer — {{ nama_toko }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-10">
+  {% include '_flash.html' %}
+
+  <div class="card-pastel p-7 sm:p-8">
+    <div class="mb-6">
+      <span class="pill pill-sage mb-2">Akun Customer Baru</span>
+      <h1 class="font-heading text-2xl font-bold text-[#1F2933]">Buat Akun {{ nama_toko }}</h1>
+      <p class="text-sm text-[#66707A] mt-1">Daftar sekali untuk memesan grooming, booking Pet Hotel, dan chat admin.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" class="space-y-4">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1.5">Nama Lengkap *</label>
+          <input type="text" name="nama" value="{{ form.get('nama', '') }}" required placeholder="Contoh: Siti Aminah" class="input-pastel">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1.5">Username *</label>
+          <input type="text" name="username" value="{{ form.get('username', '') }}" required placeholder="3-20 karakter tanpa spasi" class="input-pastel">
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1.5">No. Telepon / WhatsApp *</label>
+          <input type="text" name="telepon" value="{{ form.get('telepon', '') }}" required placeholder="081234567890" class="input-pastel">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1.5">Alamat (Opsional)</label>
+          <input type="text" name="alamat" value="{{ form.get('alamat', '') }}" placeholder="Jl. Melati No. 10" class="input-pastel">
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1.5">Password (min. 6 karakter) *</label>
+          <input type="password" name="password" required minlength="6" placeholder="••••••••" class="input-pastel">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1.5">Ulangi Password *</label>
+          <input type="password" name="ulang_password" required minlength="6" placeholder="••••••••" class="input-pastel">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-sage w-full py-2.5">Buat Akun Customer</button>
+    </form>
+
+    <p class="text-center text-sm text-[#66707A] mt-5">
+      Sudah punya akun?
+      <a href="{{ url_for('auth.login') }}" class="font-semibold text-[#4E7D71] hover:underline">Masuk di sini</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

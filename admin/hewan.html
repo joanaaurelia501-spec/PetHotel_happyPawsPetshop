@@ -1,0 +1,218 @@
+{% extends "base_admin.html" %}
+{% block title %}Modul 2: Pemilik & Hewan — {{ nama_toko }}{% endblock %}
+{% block page_title %}Modul 2 • Master Data Pemilik &amp; Hewan{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Tabs + Search -->
+  <div class="card-pastel p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <a href="{{ url_for('hewan.index', tab='hewan', q=q, jenis=jenis_filter) }}" class="px-4 py-2 rounded-xl text-sm font-semibold {{ 'bg-[#4E7D71] text-white' if tab == 'hewan' else 'bg-[#F4F2EC] text-[#4B5563]' }}">Data Hewan ({{ hewan_list|length }})</a>
+      <a href="{{ url_for('hewan.index', tab='pemilik', q=q) }}" class="px-4 py-2 rounded-xl text-sm font-semibold {{ 'bg-[#4E7D71] text-white' if tab == 'pemilik' else 'bg-[#F4F2EC] text-[#4B5563]' }}">Data Pemilik ({{ pemilik_list|length }})</a>
+    </div>
+    <form method="GET" action="{{ url_for('hewan.index') }}" class="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <input type="text" name="q" value="{{ q }}" placeholder="Cari nama, ras, telepon..." class="input-pastel w-52">
+      {% if tab == 'hewan' %}
+      <select name="jenis" class="input-pastel w-36">
+        <option value="">Semua Jenis</option>
+        <option value="Kucing" {{ 'selected' if jenis_filter == 'Kucing' }}>Kucing</option>
+        <option value="Anjing" {{ 'selected' if jenis_filter == 'Anjing' }}>Anjing</option>
+        <option value="Kelinci" {{ 'selected' if jenis_filter == 'Kelinci' }}>Kelinci</option>
+      </select>
+      {% endif %}
+      <button type="submit" class="btn-soft">Filter</button>
+    </form>
+  </div>
+
+  {% if tab == 'pemilik' %}
+  <!-- TAB PEMILIK -->
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-4 card-pastel p-6">
+      <h2 id="pem-judul" class="font-heading text-lg font-bold text-[#1F2933] mb-4">Tambah Pemilik</h2>
+      <form id="form-pemilik" method="POST" action="{{ url_for('hewan.tambah_pemilik') }}" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Nama Pemilik *</label>
+          <input id="pem-nama" type="text" name="nama" required class="input-pastel">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">No. Telepon *</label>
+          <input id="pem-telepon" type="text" name="telepon" required class="input-pastel">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Alamat</label>
+          <textarea id="pem-alamat" name="alamat" rows="2" class="input-pastel"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button id="pem-submit" type="submit" class="btn-sage flex-1">Simpan Pemilik</button>
+          <button type="button" onclick="resetPemilik()" class="btn-soft">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="lg:col-span-8 card-pastel p-6">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+            <tr>
+              <th class="py-2.5 pr-3">ID</th>
+              <th class="py-2.5 pr-3">Nama Pemilik</th>
+              <th class="py-2.5 pr-3">Telepon</th>
+              <th class="py-2.5 pr-3">Alamat</th>
+              <th class="py-2.5 pr-3">Hewan</th>
+              <th class="py-2.5 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ECEAE4]">
+            {% for ow in pemilik_list %}
+            <tr>
+              <td class="py-3 pr-3 text-xs text-[#66707A] tabular-nums">#{{ ow['id'] }}</td>
+              <td class="py-3 pr-3 font-semibold text-[#1F2933]">{{ ow['nama'] }}</td>
+              <td class="py-3 pr-3 text-xs tabular-nums text-[#4B5563]">{{ ow['telepon'] }}</td>
+              <td class="py-3 pr-3 text-xs text-[#66707A]">{{ ow['alamat'] or '-' }}</td>
+              <td class="py-3 pr-3"><span class="pill pill-sage">{{ ow['jumlah_hewan'] }} ekor</span></td>
+              <td class="py-3 text-right space-x-2 whitespace-nowrap">
+                <button type="button" onclick="editPemilik({{ ow['id'] }}, '{{ ow['nama']|e }}', '{{ ow['telepon']|e }}', '{{ ow['alamat']|e }}')" class="text-xs font-semibold text-[#4E7D71] hover:underline">Ubah</button>
+                <form method="POST" action="{{ url_for('hewan.hapus_pemilik', oid=ow['id']) }}" class="inline" onsubmit="return confirm('Hapus pemilik {{ ow['nama'] }}?')">
+                  <button type="submit" class="text-xs font-semibold text-[#B83B3B] hover:underline">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="py-8 text-center text-xs text-[#66707A]">Data pemilik tidak ditemukan.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- TAB HEWAN -->
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-4 card-pastel p-6">
+      <h2 id="hew-judul" class="font-heading text-lg font-bold text-[#1F2933] mb-4">Tambah Hewan</h2>
+      <form id="form-hewan" method="POST" action="{{ url_for('hewan.tambah_hewan') }}" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Pemilik *</label>
+          <select id="hew-owner" name="owner_id" required class="input-pastel">
+            {% for ow in semua_pemilik %}
+              <option value="{{ ow['id'] }}">{{ ow['nama'] }} ({{ ow['telepon'] }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Nama Hewan *</label>
+            <input id="hew-nama" type="text" name="nama" required class="input-pastel">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Jenis *</label>
+            <select id="hew-jenis" name="jenis" required class="input-pastel">
+              <option value="Kucing">Kucing</option>
+              <option value="Anjing">Anjing</option>
+              <option value="Kelinci">Kelinci</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Ras *</label>
+          <input id="hew-ras" type="text" name="ras" required placeholder="Contoh: Domestik / Golden Retriever" class="input-pastel">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Umur (tahun) *</label>
+            <input id="hew-umur" type="number" name="umur" min="0" required class="input-pastel">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Berat (kg) *</label>
+            <input id="hew-berat" type="number" step="0.1" min="0.1" name="berat_kg" required class="input-pastel">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button id="hew-submit" type="submit" class="btn-sage flex-1">Simpan Hewan</button>
+          <button type="button" onclick="resetHewan()" class="btn-soft">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="lg:col-span-8 card-pastel p-6">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+            <tr>
+              <th class="py-2.5 pr-3">ID</th>
+              <th class="py-2.5 pr-3">Hewan</th>
+              <th class="py-2.5 pr-3">Jenis</th>
+              <th class="py-2.5 pr-3">Umur / Berat</th>
+              <th class="py-2.5 pr-3">Pemilik</th>
+              <th class="py-2.5 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ECEAE4]">
+            {% for p in hewan_list %}
+            <tr>
+              <td class="py-3 pr-3 text-xs text-[#66707A] tabular-nums">#{{ p['id'] }}</td>
+              <td class="py-3 pr-3">
+                <p class="font-semibold text-[#1F2933]">{{ p['nama'] }}</p>
+                <p class="text-xs text-[#66707A]">{{ p['ras'] }}</p>
+              </td>
+              <td class="py-3 pr-3">
+                <span class="pill {{ 'pill-kucing' if p['jenis'] == 'Kucing' else ('pill-anjing' if p['jenis'] == 'Anjing' else 'pill-kelinci') }}">{{ p['jenis'] }}</span>
+              </td>
+              <td class="py-3 pr-3 text-xs tabular-nums text-[#4B5563]">{{ p['umur'] }} th • {{ p['berat_kg'] }} kg</td>
+              <td class="py-3 pr-3 text-xs text-[#4B5563]">{{ p['nama_pemilik'] }}</td>
+              <td class="py-3 text-right space-x-2 whitespace-nowrap">
+                <button type="button" onclick="editHewan({{ p['id'] }}, {{ p['owner_id'] }}, '{{ p['nama']|e }}', '{{ p['jenis'] }}', '{{ p['ras']|e }}', {{ p['umur'] }}, {{ p['berat_kg'] }})" class="text-xs font-semibold text-[#4E7D71] hover:underline">Ubah</button>
+                <form method="POST" action="{{ url_for('hewan.hapus_hewan', pid=p['id']) }}" class="inline" onsubmit="return confirm('Hapus hewan {{ p['nama'] }}?')">
+                  <button type="submit" class="text-xs font-semibold text-[#B83B3B] hover:underline">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="py-8 text-center text-xs text-[#66707A]">Data hewan tidak ditemukan.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function editPemilik(id, nama, telepon, alamat) {
+    document.getElementById('pem-judul').textContent = 'Ubah Pemilik #' + id;
+    document.getElementById('form-pemilik').action = '/admin/pemilik/' + id + '/ubah';
+    document.getElementById('pem-nama').value = nama;
+    document.getElementById('pem-telepon').value = telepon;
+    document.getElementById('pem-alamat').value = alamat;
+    document.getElementById('pem-submit').textContent = 'Simpan Perubahan';
+  }
+  function resetPemilik() {
+    document.getElementById('pem-judul').textContent = 'Tambah Pemilik';
+    document.getElementById('form-pemilik').action = "{{ url_for('hewan.tambah_pemilik') }}";
+    document.getElementById('form-pemilik').reset();
+    document.getElementById('pem-submit').textContent = 'Simpan Pemilik';
+  }
+  function editHewan(id, ownerId, nama, jenis, ras, umur, berat) {
+    document.getElementById('hew-judul').textContent = 'Ubah Hewan #' + id;
+    document.getElementById('form-hewan').action = '/admin/hewan/' + id + '/ubah';
+    document.getElementById('hew-owner').value = ownerId;
+    document.getElementById('hew-nama').value = nama;
+    document.getElementById('hew-jenis').value = jenis;
+    document.getElementById('hew-ras').value = ras;
+    document.getElementById('hew-umur').value = umur;
+    document.getElementById('hew-berat').value = berat;
+    document.getElementById('hew-submit').textContent = 'Simpan Perubahan';
+  }
+  function resetHewan() {
+    document.getElementById('hew-judul').textContent = 'Tambah Hewan';
+    document.getElementById('form-hewan').action = "{{ url_for('hewan.tambah_hewan') }}";
+    document.getElementById('form-hewan').reset();
+    document.getElementById('hew-submit').textContent = 'Simpan Hewan';
+  }
+</script>
+{% endblock %}

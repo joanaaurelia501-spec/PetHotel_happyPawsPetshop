@@ -1,0 +1,159 @@
+{% extends "base_admin.html" %}
+{% block title %}Pesanan & Booking Masuk — {{ nama_toko }}{% endblock %}
+{% block page_title %}Pesanan Grooming &amp; Booking Pet Hotel Masuk{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="card-pastel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <a href="{{ url_for('pesanan.index', tab='grooming', status=status_filter) }}" class="px-4 py-2 rounded-xl text-sm font-semibold {{ 'bg-[#4E7D71] text-white' if tab == 'grooming' else 'bg-[#F4F2EC] text-[#4B5563]' }}">Pesanan Grooming ({{ grooming_list|length }})</a>
+      <a href="{{ url_for('pesanan.index', tab='hotel', status=status_filter) }}" class="px-4 py-2 rounded-xl text-sm font-semibold {{ 'bg-[#4E7D71] text-white' if tab == 'hotel' else 'bg-[#F4F2EC] text-[#4B5563]' }}">Booking Pet Hotel ({{ hotel_list|length }})</a>
+    </div>
+
+    <form method="GET" action="{{ url_for('pesanan.index') }}" class="flex items-center gap-2">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <select name="status" onchange="this.form.submit()" class="input-pastel w-44">
+        {% for st in ('Semua', 'Menunggu', 'Dikonfirmasi', 'Diproses', 'Check-In', 'Selesai', 'Dibatalkan') %}
+          <option value="{{ st }}" {{ 'selected' if status_filter == st }}>Status: {{ st }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  {% if tab == 'hotel' %}
+  <div class="card-pastel p-6">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+          <tr>
+            <th class="py-2.5 pr-3">ID / Customer</th>
+            <th class="py-2.5 pr-3">Hewan</th>
+            <th class="py-2.5 pr-3">Jadwal Menginap</th>
+            <th class="py-2.5 pr-3">Est. Total</th>
+            <th class="py-2.5 pr-3">Status</th>
+            <th class="py-2.5 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#ECEAE4]">
+          {% for b in hotel_list %}
+          <tr>
+            <td class="py-3.5 pr-3">
+              <p class="font-semibold text-[#1F2933]">#{{ b['id'] }} • {{ b['customer'] }}</p>
+              <p class="text-xs text-[#66707A]">{{ b['telepon'] }}</p>
+            </td>
+            <td class="py-3.5 pr-3">
+              <p class="font-medium text-[#1F2933]">{{ b['hewan'] }} ({{ b['jenis'] }})</p>
+              <p class="text-xs text-[#66707A]">{{ b['nama_layanan'] or 'Tanpa layanan' }}</p>
+            </td>
+            <td class="py-3.5 pr-3 text-xs tabular-nums text-[#4B5563]">
+              {{ b['tanggal_masuk'] }} s/d {{ b['tanggal_keluar'] }} ({{ b['lama_hari'] }} hr)
+              {% if b['catatan'] %}<p class="text-[#66707A] italic mt-0.5">"{{ b['catatan'] }}"</p>{% endif %}
+            </td>
+            <td class="py-3.5 pr-3 font-bold tabular-nums">{{ b['estimasi_total']|rupiah }}</td>
+            <td class="py-3.5 pr-3">
+              <span class="pill {{ 'pill-amber' if b['status'] == 'Menunggu' else ('pill-blue' if b['status'] == 'Dikonfirmasi' else ('pill-mint' if b['status'] == 'Check-In' else 'pill-rose')) }}">{{ b['status'] }}</span>
+            </td>
+            <td class="py-3.5 text-right space-x-1.5 whitespace-nowrap">
+              {% set wa_hotel = buat_link_wa(b['telepon'], 'Halo Kak ' ~ b['customer'] ~ ', terkait Booking Pet Hotel #' ~ b['id'] ~ ' untuk ' ~ b['hewan'] ~ ' (' ~ b['tanggal_masuk'] ~ ' s/d ' ~ b['tanggal_keluar'] ~ '), status saat ini: ' ~ b['status'] ~ '.') %}
+              {% if wa_hotel %}
+                <a href="{{ wa_hotel }}" target="_blank" rel="noopener" class="btn-wa-soft">WA</a>
+              {% endif %}
+              {% if b['status'] in ('Menunggu', 'Dikonfirmasi') %}
+                {% if b['status'] == 'Menunggu' %}
+                <form method="POST" action="{{ url_for('pesanan.update_hotel_status', bid=b['id']) }}" class="inline">
+                  <input type="hidden" name="status" value="Dikonfirmasi">
+                  <button type="submit" class="btn-soft text-xs py-1.5 px-2.5">Konfirmasi</button>
+                </form>
+                {% endif %}
+                <a href="{{ url_for('checkin.index', booking_id=b['id']) }}" class="btn-sage text-xs py-1.5 px-3">Proses ke Check-In</a>
+                <form method="POST" action="{{ url_for('pesanan.update_hotel_status', bid=b['id']) }}" class="inline" onsubmit="return confirm('Batalkan booking ini?')">
+                  <input type="hidden" name="status" value="Dibatalkan">
+                  <button type="submit" class="text-xs font-semibold text-[#B83B3B] hover:underline ml-1">Batal</button>
+                </form>
+              {% else %}
+                <span class="text-xs text-[#9AA2AC]">Selesai diproses</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="py-8 text-center text-xs text-[#66707A]">Belum ada permintaan booking Pet Hotel.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="card-pastel p-6">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+          <tr>
+            <th class="py-2.5 pr-3">ID / Customer</th>
+            <th class="py-2.5 pr-3">Hewan &amp; Paket</th>
+            <th class="py-2.5 pr-3">Jadwal &amp; Catatan</th>
+            <th class="py-2.5 pr-3">Harga</th>
+            <th class="py-2.5 pr-3">Status</th>
+            <th class="py-2.5 text-right">Ubah Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#ECEAE4]">
+          {% for o in grooming_list %}
+          <tr>
+            <td class="py-3.5 pr-3">
+              <p class="font-semibold text-[#1F2933]">#{{ o['id'] }} • {{ o['customer'] }}</p>
+              <p class="text-xs text-[#66707A]">{{ o['telepon'] }}</p>
+            </td>
+            <td class="py-3.5 pr-3">
+              <p class="font-medium text-[#1F2933]">{{ o['hewan'] }} ({{ o['jenis'] }}, {{ o['berat_kg'] }} kg)</p>
+              <p class="text-xs text-[#4E7D71] font-medium">{{ o['nama_paket'] }}</p>
+            </td>
+            <td class="py-3.5 pr-3 text-xs tabular-nums text-[#4B5563]">
+              {{ o['tanggal'] }} pukul {{ o['jam'] }}
+              {% if o['catatan'] %}<p class="text-[#66707A] italic mt-0.5">"{{ o['catatan'] }}"</p>{% endif %}
+            </td>
+            <td class="py-3.5 pr-3 font-bold tabular-nums">{{ o['harga']|rupiah }}</td>
+            <td class="py-3.5 pr-3">
+              <span class="pill {{ 'pill-amber' if o['status'] == 'Menunggu' else ('pill-blue' if o['status'] in ('Dikonfirmasi','Diproses') else ('pill-mint' if o['status'] == 'Selesai' else 'pill-rose')) }}">{{ o['status'] }}</span>
+            </td>
+            <td class="py-3.5 text-right space-x-1 whitespace-nowrap">
+              {% set wa_gr = buat_link_wa(o['telepon'], 'Halo Kak ' ~ o['customer'] ~ ', pesanan grooming #' ~ o['id'] ~ ' (' ~ o['nama_paket'] ~ ' untuk ' ~ o['hewan'] ~ ') jadwal ' ~ o['tanggal'] ~ ' ' ~ o['jam'] ~ ' berstatus: ' ~ o['status'] ~ '.') %}
+              {% if wa_gr %}
+                <a href="{{ wa_gr }}" target="_blank" rel="noopener" class="btn-wa-soft">WA</a>
+              {% endif %}
+              {% if o['status'] not in ('Selesai', 'Dibatalkan') %}
+                {% if o['status'] == 'Menunggu' %}
+                <form method="POST" action="{{ url_for('pesanan.update_grooming_status', oid=o['id']) }}" class="inline">
+                  <input type="hidden" name="status" value="Dikonfirmasi">
+                  <button type="submit" class="btn-soft text-xs py-1.5 px-2.5">Konfirmasi</button>
+                </form>
+                {% endif %}
+                {% if o['status'] in ('Menunggu', 'Dikonfirmasi') %}
+                <form method="POST" action="{{ url_for('pesanan.update_grooming_status', oid=o['id']) }}" class="inline">
+                  <input type="hidden" name="status" value="Diproses">
+                  <button type="submit" class="btn-soft text-xs py-1.5 px-2.5">Proses</button>
+                </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('pesanan.update_grooming_status', oid=o['id']) }}" class="inline">
+                  <input type="hidden" name="status" value="Selesai">
+                  <button type="submit" class="btn-sage text-xs py-1.5 px-2.5">Selesai</button>
+                </form>
+                <form method="POST" action="{{ url_for('pesanan.update_grooming_status', oid=o['id']) }}" class="inline" onsubmit="return confirm('Batalkan pesanan ini?')">
+                  <input type="hidden" name="status" value="Dibatalkan">
+                  <button type="submit" class="text-xs font-semibold text-[#B83B3B] hover:underline ml-1">Batal</button>
+                </form>
+              {% else %}
+                <span class="text-xs text-[#9AA2AC]">Final</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="py-8 text-center text-xs text-[#66707A]">Belum ada pesanan grooming.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

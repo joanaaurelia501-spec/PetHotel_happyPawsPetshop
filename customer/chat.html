@@ -1,0 +1,73 @@
+{% extends "base_customer.html" %}
+{% block title %}Chat Konsultasi & WhatsApp — {{ nama_toko }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <!-- WhatsApp Direct Consultation Hub -->
+  <div class="hero-aura p-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <span class="pill pill-mint mb-2">Terhubung ke WhatsApp Toko</span>
+        <h1 class="font-heading text-xl sm:text-2xl font-bold text-[#1F2933]">Konsultasi Langsung via WhatsApp</h1>
+        <p class="text-xs sm:text-sm text-[#56606B] mt-1">Butuh balasan cepat dari {{ wa_config.wa_nama_admin }}? Klik tombol WhatsApp atau pilih topik cepat di bawah.</p>
+      </div>
+      <a href="{{ buat_link_wa(wa_config.wa_admin, 'Halo ' ~ wa_config.wa_nama_admin ~ ', saya ' ~ current_user.get_nama() ~ '. ' ~ wa_config.wa_pesan_default) }}" target="_blank" rel="noopener" class="btn-wa px-5 py-3 shrink-0">
+        {% with cls='w-4 h-4' %}{% include '_wa_icon.html' %}{% endwith %}
+        <span>Buka WhatsApp Admin</span>
+      </a>
+    </div>
+
+    {% set daftar_hewan_teks = (customer_pets | map(attribute='nama') | list | join(', ')) if customer_pets else 'anabul saya' %}
+    <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-[#ECEAE4]">
+      <span class="text-xs font-semibold text-[#66707A] self-center mr-1">Topik Cepat WA:</span>
+      <a href="{{ buat_link_wa(wa_config.wa_admin, 'Halo ' ~ wa_config.wa_nama_admin ~ ', saya ' ~ current_user.get_nama() ~ '. Saya ingin tanya rekomendasi paket grooming untuk ' ~ daftar_hewan_teks ~ '.') }}" target="_blank" rel="noopener" class="btn-wa-soft">
+        Tanya Paket Grooming
+      </a>
+      <a href="{{ buat_link_wa(wa_config.wa_admin, 'Halo ' ~ wa_config.wa_nama_admin ~ ', saya ' ~ current_user.get_nama() ~ '. Apakah kandang Pet Hotel masih tersedia untuk ' ~ daftar_hewan_teks ~ '?') }}" target="_blank" rel="noopener" class="btn-wa-soft">
+        Cek Ketersediaan Kandang
+      </a>
+      <a href="{{ buat_link_wa(wa_config.wa_admin, 'Halo ' ~ wa_config.wa_nama_admin ~ ', saya ' ~ current_user.get_nama() ~ ' ingin berkonsultasi mengenai kondisi kesehatan/perawatan ' ~ daftar_hewan_teks ~ '.') }}" target="_blank" rel="noopener" class="btn-wa-soft">
+        Konsultasi Kondisi Anabul
+      </a>
+    </div>
+  </div>
+
+  <!-- Live Web Chat Room -->
+  <div class="card-pastel overflow-hidden flex flex-col min-h-[480px]">
+    <div class="px-6 py-4 bg-white border-b border-[#ECEAE4] flex items-center justify-between">
+      <div>
+        <h2 class="font-heading font-bold text-base text-[#1F2933]">Riwayat Chat di Website</h2>
+        <p class="text-xs text-[#66707A]">Tulis pesan lalu pilih kirim di website atau lanjutkan langsung ke WhatsApp.</p>
+      </div>
+      <span class="pill pill-sage">Live 3s</span>
+    </div>
+
+    <div id="cust-chat-box" class="flex-1 p-5 bg-[#FAF9F6] overflow-y-auto chat-scroll max-h-[360px]"></div>
+
+    <form id="cust-chat-form" class="p-4 bg-white border-t border-[#ECEAE4] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      <input id="cust-chat-input" type="text" maxlength="1000" required placeholder="Tulis pertanyaan Anda..." class="input-pastel flex-1">
+      <div class="flex gap-2">
+        <button type="submit" class="btn-sage px-5 flex-1 sm:flex-none">Kirim di Web</button>
+        <button type="button" onclick="bukaWaDenganPesan('{{ wa_config.wa_admin }}', 'cust-chat-input', '{{ current_user.get_nama()|e }}')" class="btn-wa px-4 flex-1 sm:flex-none">
+          {% with cls='w-4 h-4' %}{% include '_wa_icon.html' %}{% endwith %}
+          <span>Kirim ke WA</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    initChatRoom({
+      roleSaya: 'Customer',
+      customerId: {{ current_user.get_id() }},
+      messagesBoxId: 'cust-chat-box',
+      formId: 'cust-chat-form',
+      inputId: 'cust-chat-input'
+    });
+  });
+</script>
+{% endblock %}

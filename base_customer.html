@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Portal Customer — {{ nama_toko }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="min-h-screen flex flex-col bg-[#FAF9F6]">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-[#ECEAE4]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="{{ url_for('customer.dashboard') }}" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-[#4E7D71] text-white flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.5 0-7-2.5-7-6 0-2.2 1.8-4.5 3.6-5.7C9.7 8.6 10.8 8 12 8s2.3.6 3.4 1.3C17.2 10.5 19 12.8 19 15c0 3.5-2.5 6-7 6z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="10" cy="4.5" r="1.5" fill="currentColor"/><circle cx="14" cy="4.5" r="1.5" fill="currentColor"/></svg>
+        </span>
+        <div>
+          <span class="font-heading font-bold text-sm sm:text-base text-[#1F2933] block leading-tight">{{ nama_toko }}</span>
+          <span class="text-[11px] text-[#66707A] block leading-tight">Portal Customer</span>
+        </div>
+      </a>
+
+      {% set ep = request.endpoint or '' %}
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+        <a href="{{ url_for('customer.dashboard') }}" class="px-3 py-2 rounded-xl {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep == 'customer.dashboard' else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">Beranda</a>
+        <a href="{{ url_for('customer.pesan_grooming') }}" class="px-3 py-2 rounded-xl {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep == 'customer.pesan_grooming' else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">Grooming</a>
+        <a href="{{ url_for('customer.pesan_hotel') }}" class="px-3 py-2 rounded-xl {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep == 'customer.pesan_hotel' else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">Pet Hotel</a>
+        <a href="{{ url_for('customer.pesanan_saya') }}" class="px-3 py-2 rounded-xl flex items-center gap-1.5 {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep == 'customer.pesanan_saya' else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+          Pesanan Saya
+          {% if customer_badges and customer_badges.pesanan_aktif > 0 %}
+            <span class="pill pill-amber">{{ customer_badges.pesanan_aktif }}</span>
+          {% endif %}
+        </a>
+        <a href="{{ url_for('customer.hewan_saya') }}" class="px-3 py-2 rounded-xl {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep == 'customer.hewan_saya' else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">Hewan Saya</a>
+        <a href="{{ url_for('chat.customer_chat') }}" class="px-3 py-2 rounded-xl flex items-center gap-1.5 {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep == 'chat.customer_chat' else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+          Chat Admin
+          {% if customer_badges and customer_badges.chat_unread > 0 %}
+            <span class="pill pill-rose">{{ customer_badges.chat_unread }}</span>
+          {% endif %}
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 text-sm">
+        <a href="{{ url_for('customer.profil') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF9F6] border border-[#ECEAE4] text-[#1F2933] font-medium hover:border-[#4E7D71]">
+          <span>{{ current_user.get_nama() }}</span>
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="text-xs font-semibold text-[#B83B3B] hover:underline px-2">Keluar</a>
+      </div>
+    </div>
+
+    <!-- Mobile nav -->
+    <div class="md:hidden border-t border-[#ECEAE4] px-3 py-2 flex items-center gap-1 overflow-x-auto text-xs font-medium">
+      <a href="{{ url_for('customer.dashboard') }}" class="px-3 py-1.5 rounded-lg whitespace-nowrap {{ 'bg-[#EAF3F0] text-[#3E665C]' if ep == 'customer.dashboard' else 'text-[#4B5563]' }}">Beranda</a>
+      <a href="{{ url_for('customer.pesan_grooming') }}" class="px-3 py-1.5 rounded-lg whitespace-nowrap {{ 'bg-[#EAF3F0] text-[#3E665C]' if ep == 'customer.pesan_grooming' else 'text-[#4B5563]' }}">Grooming</a>
+      <a href="{{ url_for('customer.pesan_hotel') }}" class="px-3 py-1.5 rounded-lg whitespace-nowrap {{ 'bg-[#EAF3F0] text-[#3E665C]' if ep == 'customer.pesan_hotel' else 'text-[#4B5563]' }}">Pet Hotel</a>
+      <a href="{{ url_for('customer.pesanan_saya') }}" class="px-3 py-1.5 rounded-lg whitespace-nowrap {{ 'bg-[#EAF3F0] text-[#3E665C]' if ep == 'customer.pesanan_saya' else 'text-[#4B5563]' }}">Pesanan</a>
+      <a href="{{ url_for('customer.hewan_saya') }}" class="px-3 py-1.5 rounded-lg whitespace-nowrap {{ 'bg-[#EAF3F0] text-[#3E665C]' if ep == 'customer.hewan_saya' else 'text-[#4B5563]' }}">Hewan</a>
+      <a href="{{ url_for('chat.customer_chat') }}" class="px-3 py-1.5 rounded-lg whitespace-nowrap {{ 'bg-[#EAF3F0] text-[#3E665C]' if ep == 'chat.customer_chat' else 'text-[#4B5563]' }}">Chat</a>
+      <a href="{{ url_for('customer.profil') }}" class="px-3 py-1.5 rounded-lg whitespace-nowrap {{ 'bg-[#EAF3F0] text-[#3E665C]' if ep == 'customer.profil' else 'text-[#4B5563]' }}">Profil</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7">
+    {% include '_flash.html' %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Floating WhatsApp Consultation Pill -->
+  {% set wa_cust_msg = "Halo " ~ wa_config.wa_nama_admin ~ ", saya " ~ current_user.get_nama() ~ ". Saya ingin berkonsultasi mengenai anabul saya." %}
+  {% set wa_fab_url = buat_link_wa(wa_config.wa_admin, wa_cust_msg) %}
+  {% if wa_fab_url %}
+  <a href="{{ wa_fab_url }}" target="_blank" rel="noopener" class="wa-fab no-print" title="Konsultasi langsung via WhatsApp">
+    {% with cls='w-4 h-4' %}{% include '_wa_icon.html' %}{% endwith %}
+    <span class="hidden sm:inline">Konsultasi WA</span>
+  </a>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

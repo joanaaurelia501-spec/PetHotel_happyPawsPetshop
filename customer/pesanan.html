@@ -1,0 +1,122 @@
+{% extends "base_customer.html" %}
+{% block title %}Pesanan Saya — {{ nama_toko }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h1 class="font-heading text-2xl font-bold text-[#1F2933]">Pesanan &amp; Penitipan Saya</h1>
+      <p class="text-sm text-[#66707A]">Pantau progres pesanan grooming dan status hewan di Pet Hotel.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{{ url_for('customer.pesanan_saya', tab='grooming') }}" class="px-4 py-2 rounded-xl text-sm font-semibold {{ 'bg-[#4E7D71] text-white' if tab == 'grooming' else 'bg-white border border-[#ECEAE4] text-[#4B5563]' }}">Grooming ({{ grooming_list|length }})</a>
+      <a href="{{ url_for('customer.pesanan_saya', tab='hotel') }}" class="px-4 py-2 rounded-xl text-sm font-semibold {{ 'bg-[#4E7D71] text-white' if tab == 'hotel' else 'bg-white border border-[#ECEAE4] text-[#4B5563]' }}">Pet Hotel ({{ hotel_list|length + walkin_stays|length }})</a>
+    </div>
+  </div>
+
+  {% if tab == 'hotel' %}
+  <div class="space-y-4">
+    {% for b in hotel_list %}
+    <div class="card-pastel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="font-heading font-bold text-base text-[#1F2933]">{{ b['hewan'] }}</span>
+          <span class="pill {{ 'pill-kucing' if b['jenis'] == 'Kucing' else ('pill-anjing' if b['jenis'] == 'Anjing' else 'pill-kelinci') }}">{{ b['jenis'] }}</span>
+          <span class="pill {{ 'pill-amber' if b['status'] == 'Menunggu' else ('pill-blue' if b['status'] == 'Dikonfirmasi' else ('pill-mint' if b['status'] == 'Check-In' else 'pill-rose')) }}">{{ b['status'] }}</span>
+        </div>
+        <p class="text-xs text-[#4B5563] tabular-nums">Jadwal: {{ b['tanggal_masuk'] }} s/d {{ b['tanggal_keluar'] }} ({{ b['lama_hari'] }} hari) • Layanan: {{ b['nama_layanan'] or 'Tanpa layanan' }}</p>
+        {% if b['kandang'] %}
+          <p class="text-xs text-[#4E7D71] font-semibold">Kandang {{ b['kandang'] }} • Status Menginap: {{ b['tx_status'] }} • Status Layanan: {{ b['tx_status_layanan'] }}</p>
+        {% endif %}
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <p class="text-[11px] text-[#66707A]">{{ 'Tagihan Resmi' if b['tx_total'] else 'Estimasi' }}</p>
+          <p class="font-heading font-bold text-base text-[#1F2933] tabular-nums">{{ (b['tx_total'] or b['estimasi_total'])|rupiah }}</p>
+        </div>
+        <a href="{{ buat_link_wa(wa_config.wa_admin, 'Halo Admin Happy Paws, saya ' ~ current_user.get_nama() ~ ' ingin menanyakan Booking Pet Hotel #' ~ b['id'] ~ ' untuk ' ~ b['hewan'] ~ ' (' ~ b['tanggal_masuk'] ~ ' s/d ' ~ b['tanggal_keluar'] ~ ').') }}" target="_blank" rel="noopener" class="btn-wa-soft">
+          {% with cls='w-3.5 h-3.5' %}{% include '_wa_icon.html' %}{% endwith %}
+          <span>WA</span>
+        </a>
+        {% if b['status'] == 'Menunggu' %}
+        <form method="POST" action="{{ url_for('customer.batal_hotel', bid=b['id']) }}" onsubmit="return confirm('Batalkan booking Pet Hotel ini?')">
+          <button type="submit" class="btn-soft text-xs text-[#B83B3B]">Batalkan</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+    {% for w in walkin_stays %}
+    <div class="card-pastel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="font-heading font-bold text-base text-[#1F2933]">{{ w['hewan'] }}</span>
+          <span class="pill pill-sage">Kandang {{ w['kandang'] }}</span>
+          <span class="pill {{ 'pill-amber' if w['status'] == 'Menginap' else 'pill-mint' }}">{{ w['status'] }}</span>
+        </div>
+        <p class="text-xs text-[#4B5563] tabular-nums">{{ w['tanggal_masuk'] }} s/d {{ w['tanggal_keluar'] }} ({{ w['lama_hari'] }} hari) • Layanan: {{ w['nama_layanan'] or '-' }} ({{ w['status_layanan'] }})</p>
+      </div>
+      <div class="text-right">
+        <p class="text-[11px] text-[#66707A]">Total Biaya</p>
+        <p class="font-heading font-bold text-base text-[#1F2933] tabular-nums">{{ w['total_biaya']|rupiah }}</p>
+      </div>
+    </div>
+    {% endfor %}
+
+    {% if not hotel_list and not walkin_stays %}
+    <div class="card-pastel p-10 text-center text-sm text-[#66707A]">
+      Belum ada riwayat penitipan Pet Hotel. <a href="{{ url_for('customer.pesan_hotel') }}" class="font-semibold text-[#4E7D71] hover:underline">Booking sekarang &rarr;</a>
+    </div>
+    {% endif %}
+  </div>
+
+  {% else %}
+  <div class="space-y-4">
+    {% set steps = ['Menunggu', 'Dikonfirmasi', 'Diproses', 'Selesai'] %}
+    {% for o in grooming_list %}
+    <div class="card-pastel p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-heading font-bold text-base text-[#1F2933]">{{ o['nama_paket'] }}</span>
+            <span class="pill {{ 'pill-amber' if o['status'] == 'Menunggu' else ('pill-blue' if o['status'] in ('Dikonfirmasi','Diproses') else ('pill-mint' if o['status'] == 'Selesai' else 'pill-rose')) }}">{{ o['status'] }}</span>
+          </div>
+          <p class="text-xs text-[#4B5563]">Hewan: <strong>{{ o['hewan'] }}</strong> ({{ o['jenis'] }}) • Jadwal: <span class="tabular-nums">{{ o['tanggal'] }} {{ o['jam'] }}</span></p>
+          {% if o['catatan'] %}<p class="text-xs text-[#66707A] italic">Catatan: "{{ o['catatan'] }}"</p>{% endif %}
+        </div>
+        <div class="flex items-center gap-3">
+          <p class="font-heading font-bold text-base text-[#4E7D71] tabular-nums">{{ o['harga']|rupiah }}</p>
+          <a href="{{ buat_link_wa(wa_config.wa_admin, 'Halo Admin Happy Paws, saya ' ~ current_user.get_nama() ~ ' ingin menanyakan pesanan #' ~ o['id'] ~ ' (' ~ o['nama_paket'] ~ ' untuk ' ~ o['hewan'] ~ ', jadwal ' ~ o['tanggal'] ~ ' ' ~ o['jam'] ~ ').') }}" target="_blank" rel="noopener" class="btn-wa-soft">
+            {% with cls='w-3.5 h-3.5' %}{% include '_wa_icon.html' %}{% endwith %}
+            <span>WA</span>
+          </a>
+          {% if o['status'] == 'Menunggu' %}
+          <form method="POST" action="{{ url_for('customer.batal_grooming', oid=o['id']) }}" onsubmit="return confirm('Batalkan pesanan grooming ini?')">
+            <button type="submit" class="btn-soft text-xs text-[#B83B3B]">Batalkan</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% if o['status'] != 'Dibatalkan' %}
+      {% set cur_idx = steps.index(o['status']) if o['status'] in steps else 0 %}
+      <div class="grid grid-cols-4 gap-2 pt-2 border-t border-[#ECEAE4] text-[11px]">
+        {% for st in steps %}
+          {% set done = loop.index0 <= cur_idx %}
+          <div class="flex items-center gap-1.5 {{ 'text-[#3E665C] font-semibold' if done else 'text-[#9AA2AC]' }}">
+            <span class="w-2 h-2 rounded-full {{ 'bg-[#4E7D71]' if done else 'bg-[#E2DFD7]' }}"></span>
+            <span>{{ st }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="card-pastel p-10 text-center text-sm text-[#66707A]">
+      Belum ada pesanan grooming. <a href="{{ url_for('customer.pesan_grooming') }}" class="font-semibold text-[#4E7D71] hover:underline">Pesan paket sekarang &rarr;</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

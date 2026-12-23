@@ -1,0 +1,177 @@
+{% extends "base_admin.html" %}
+{% block title %}Dashboard Utama — {{ nama_toko }}{% endblock %}
+{% block page_title %}Dashboard Utama{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Greeting Banner -->
+  <div class="card-pastel p-6 bg-gradient-to-r from-white to-[#EAF3F0]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <span class="pill pill-sage mb-2">Satu Pintu Navigasi • {{ current_user.get_role() }}</span>
+      <h2 class="font-heading text-2xl font-bold text-[#1F2933]">Halo, {{ current_user.get_nama() }}!</h2>
+      <p class="text-sm text-[#66707A] mt-0.5">Ringkasan operasional Pet Hotel &amp; Grooming hari ini.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{{ url_for('checkin.index') }}" class="btn-sage">+ Check-In Baru</a>
+      <a href="{{ url_for('checkout.index') }}" class="btn-soft">Kasir Check-Out</a>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="card-pastel p-4">
+      <p class="text-xs font-medium text-[#66707A]">Pesanan Grooming</p>
+      <p class="font-heading text-2xl font-extrabold text-[#A86A14] mt-1 tabular-nums">{{ staff_badges.pesanan_menunggu }}</p>
+      <span class="text-[11px] text-[#9AA2AC]">Menunggu konfirmasi</span>
+    </div>
+    <div class="card-pastel p-4">
+      <p class="text-xs font-medium text-[#66707A]">Booking Pet Hotel</p>
+      <p class="font-heading text-2xl font-extrabold text-[#C0633F] mt-1 tabular-nums">{{ staff_badges.booking_hotel_menunggu }}</p>
+      <span class="text-[11px] text-[#9AA2AC]">Siap diproses Check-In</span>
+    </div>
+    <div class="card-pastel p-4">
+      <p class="text-xs font-medium text-[#66707A]">Chat Belum Dibaca</p>
+      <p class="font-heading text-2xl font-extrabold text-[#B83B3B] mt-1 tabular-nums">{{ staff_badges.chat_unread }}</p>
+      <span class="text-[11px] text-[#9AA2AC]">Pesan dari customer</span>
+    </div>
+    <div class="card-pastel p-4">
+      <p class="text-xs font-medium text-[#66707A]">Hewan Menginap</p>
+      <p class="font-heading text-2xl font-extrabold text-[#3B71B8] mt-1 tabular-nums">{{ staff_badges.hewan_menginap }}</p>
+      <span class="text-[11px] text-[#9AA2AC]">{{ staff_badges.kandang_kosong }} kandang kosong</span>
+    </div>
+    <div class="card-pastel p-4 col-span-2 lg:col-span-1 bg-[#EAF3F0]/50">
+      <p class="text-xs font-medium text-[#3E665C]">Total Pendapatan</p>
+      <p class="font-heading text-xl font-extrabold text-[#3E665C] mt-1 tabular-nums">{{ pendapatan_total|rupiah }}</p>
+      <span class="text-[11px] text-[#4E7D71]">Hotel + Grooming selesai</span>
+    </div>
+  </div>
+
+  <!-- 5 Modul Shortcut Cards (Sesuai Rubrik UAS) -->
+  <div>
+    <h3 class="font-heading font-bold text-sm uppercase tracking-wider text-[#66707A] mb-3">Akses Cepat 5 Modul Anggota</h3>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      {% if current_user.get_role() == 'Admin' %}
+      <a href="{{ url_for('auth.kelola_pegawai') }}" class="card-pastel card-hover p-4 block">
+        <span class="pill pill-sage mb-2">Modul 1</span>
+        <h4 class="font-heading font-bold text-sm text-[#1F2933]">Kelola Pegawai</h4>
+        <p class="text-xs text-[#66707A] mt-1">Akun Admin, Pegawai &amp; Groomer</p>
+      </a>
+      {% endif %}
+      <a href="{{ url_for('hewan.index') }}" class="card-pastel card-hover p-4 block">
+        <span class="pill pill-anjing mb-2">Modul 2</span>
+        <h4 class="font-heading font-bold text-sm text-[#1F2933]">Pemilik &amp; Hewan</h4>
+        <p class="text-xs text-[#66707A] mt-1">Master data pemilik &amp; peliharaan</p>
+      </a>
+      <a href="{{ url_for('layanan.index') }}" class="card-pastel card-hover p-4 block">
+        <span class="pill pill-kelinci mb-2">Modul 3</span>
+        <h4 class="font-heading font-bold text-sm text-[#1F2933]">Paket &amp; Kandang</h4>
+        <p class="text-xs text-[#66707A] mt-1">Katalog grooming &amp; status kandang</p>
+      </a>
+      <a href="{{ url_for('checkin.index') }}" class="card-pastel card-hover p-4 block">
+        <span class="pill pill-mint mb-2">Modul 4</span>
+        <h4 class="font-heading font-bold text-sm text-[#1F2933]">Check-In Penitipan</h4>
+        <p class="text-xs text-[#66707A] mt-1">Hitung tarif Polymorphism otomatis</p>
+      </a>
+      <a href="{{ url_for('checkout.index') }}" class="card-pastel card-hover p-4 block">
+        <span class="pill pill-kucing mb-2">Modul 5</span>
+        <h4 class="font-heading font-bold text-sm text-[#1F2933]">Check-Out &amp; Kasir</h4>
+        <p class="text-xs text-[#66707A] mt-1">Pembayaran, struk &amp; pendapatan</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- Tables Grid -->
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Pesanan Grooming Terbaru -->
+    <div class="card-pastel p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-heading font-bold text-base text-[#1F2933]">Pesanan Grooming Terbaru</h3>
+        <a href="{{ url_for('pesanan.index', tab='grooming') }}" class="text-xs font-semibold text-[#4E7D71] hover:underline">Lihat semua &rarr;</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+            <tr>
+              <th class="py-2 pr-3">Customer / Hewan</th>
+              <th class="py-2 pr-3">Paket</th>
+              <th class="py-2 pr-3">Jadwal</th>
+              <th class="py-2">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ECEAE4]">
+            {% for r in pesanan_terbaru %}
+            <tr>
+              <td class="py-2.5 pr-3">
+                <p class="font-semibold text-[#1F2933]">{{ r['customer'] }}</p>
+                <p class="text-xs text-[#66707A]">{{ r['hewan'] }} ({{ r['jenis'] }})</p>
+              </td>
+              <td class="py-2.5 pr-3 text-xs text-[#4B5563]">{{ r['nama_paket'] }}</td>
+              <td class="py-2.5 pr-3 text-xs tabular-nums text-[#66707A]">{{ r['tanggal'] }} {{ r['jam'] }}</td>
+              <td class="py-2.5">
+                {% set st = r['status'] %}
+                <span class="pill {{ 'pill-amber' if st == 'Menunggu' else ('pill-blue' if st in ('Dikonfirmasi','Diproses') else ('pill-mint' if st == 'Selesai' else 'pill-rose')) }}">{{ st }}</span>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="py-6 text-center text-xs text-[#66707A]">Belum ada pesanan grooming.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Booking Pet Hotel & Hewan Menginap -->
+    <div class="card-pastel p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-heading font-bold text-base text-[#1F2933]">Booking Hotel &amp; Hewan Menginap</h3>
+        <a href="{{ url_for('checkin.index') }}" class="text-xs font-semibold text-[#4E7D71] hover:underline">Buka Check-In &rarr;</a>
+      </div>
+
+      {% if booking_hotel_terbaru %}
+      <div class="mb-4 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#A86A14]">Antrean Booking Online</p>
+        {% for b in booking_hotel_terbaru %}
+        <div class="p-3 rounded-xl bg-[#FEF5E4]/60 border border-[#F6DCA9] flex items-center justify-between gap-3">
+          <div class="text-xs">
+            <p class="font-semibold text-[#1F2933]">{{ b['hewan'] }} ({{ b['jenis'] }}) • {{ b['customer'] }}</p>
+            <p class="text-[#66707A]">{{ b['tanggal_masuk'] }} s/d {{ b['tanggal_keluar'] }} ({{ b['lama_hari'] }} hari) • Est. {{ b['estimasi_total']|rupiah }}</p>
+          </div>
+          <a href="{{ url_for('checkin.index', booking_id=b['id']) }}" class="btn-sage text-xs px-3 py-1.5 shrink-0">Proses Check-In</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+            <tr>
+              <th class="py-2 pr-3">Hewan</th>
+              <th class="py-2 pr-3">Kandang</th>
+              <th class="py-2 pr-3">Keluar</th>
+              <th class="py-2">Layanan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ECEAE4]">
+            {% for t in sedang_menginap %}
+            <tr>
+              <td class="py-2.5 pr-3">
+                <p class="font-semibold text-[#1F2933]">{{ t['hewan'] }}</p>
+                <p class="text-xs text-[#66707A]">{{ t['pemilik'] }}</p>
+              </td>
+              <td class="py-2.5 pr-3"><span class="pill pill-sage">{{ t['kandang'] }}</span></td>
+              <td class="py-2.5 pr-3 text-xs tabular-nums text-[#66707A]">{{ t['tanggal_keluar'] }}</td>
+              <td class="py-2.5">
+                <span class="pill {{ 'pill-mint' if t['status_layanan'] == 'Selesai' else ('pill-blue' if t['status_layanan'] == 'Dikerjakan' else 'pill-amber') }}">{{ t['status_layanan'] }}</span>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="py-6 text-center text-xs text-[#66707A]">Tidak ada hewan yang sedang menginap.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

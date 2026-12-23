@@ -1,0 +1,208 @@
+{% extends "base_admin.html" %}
+{% block title %}Modul 3: Paket Layanan & Kandang — {{ nama_toko }}{% endblock %}
+{% block page_title %}Modul 3 • Katalog Paket Layanan &amp; Status Kandang{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="card-pastel p-4 flex items-center gap-2">
+    <a href="{{ url_for('layanan.index', tab='layanan') }}" class="px-4 py-2 rounded-xl text-sm font-semibold {{ 'bg-[#4E7D71] text-white' if tab == 'layanan' else 'bg-[#F4F2EC] text-[#4B5563]' }}">Paket Layanan ({{ layanan_list|length }})</a>
+    <a href="{{ url_for('layanan.index', tab='kandang') }}" class="px-4 py-2 rounded-xl text-sm font-semibold {{ 'bg-[#4E7D71] text-white' if tab == 'kandang' else 'bg-[#F4F2EC] text-[#4B5563]' }}">Status Kandang ({{ kandang_list|length }})</a>
+  </div>
+
+  {% if tab == 'kandang' %}
+  <!-- Visual Cage Grid -->
+  <div class="card-pastel p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div>
+        <h2 class="font-heading text-lg font-bold text-[#1F2933]">Peta Status Kandang Real-Time</h2>
+        <p class="text-xs text-[#66707A]">Hijau = Kosong siap pakai, Amber = Terisi (sedang merawat hewan).</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="pill pill-mint">Kosong</span>
+        <span class="pill pill-amber">Terisi</span>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+      {% for c in kandang_list %}
+      <div class="p-4 rounded-xl border {{ 'bg-[#E7F6EE]/70 border-[#BBE5CE]' if c['status'] == 'Kosong' else 'bg-[#FEF5E4]/80 border-[#F6DCA9]' }}">
+        <div class="flex items-center justify-between">
+          <span class="font-heading font-bold text-base text-[#1F2933]">{{ c['nomor'] }}</span>
+          <span class="pill {{ 'pill-mint' if c['status'] == 'Kosong' else 'pill-amber' }}">{{ c['status'] }}</span>
+        </div>
+        <p class="text-xs text-[#4B5563] mt-2">{{ c['jenis_hewan'] }}</p>
+        <p class="text-[11px] font-medium text-[#66707A] mt-0.5 truncate">{{ c['penghuni'] or 'Siap Check-In' }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-4 card-pastel p-6">
+      <h2 id="kan-judul" class="font-heading text-lg font-bold text-[#1F2933] mb-4">Tambah Kandang</h2>
+      <form id="form-kandang" method="POST" action="{{ url_for('layanan.tambah_kandang') }}" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Nomor Kandang *</label>
+          <input id="kan-nomor" type="text" name="nomor" required placeholder="Contoh: K-03" class="input-pastel">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Jenis Hewan *</label>
+          <select id="kan-jenis" name="jenis_hewan" class="input-pastel">
+            <option value="Kucing">Kucing</option>
+            <option value="Anjing">Anjing</option>
+            <option value="Kelinci">Kelinci</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Status *</label>
+          <select id="kan-status" name="status" class="input-pastel">
+            <option value="Kosong">Kosong</option>
+            <option value="Terisi">Terisi</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button id="kan-submit" type="submit" class="btn-sage flex-1">Simpan Kandang</button>
+          <button type="button" onclick="resetKandang()" class="btn-soft">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="lg:col-span-8 card-pastel p-6">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+            <tr>
+              <th class="py-2.5 pr-3">ID</th>
+              <th class="py-2.5 pr-3">Nomor</th>
+              <th class="py-2.5 pr-3">Jenis Hewan</th>
+              <th class="py-2.5 pr-3">Status</th>
+              <th class="py-2.5 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ECEAE4]">
+            {% for c in kandang_list %}
+            <tr>
+              <td class="py-3 pr-3 text-xs text-[#66707A] tabular-nums">#{{ c['id'] }}</td>
+              <td class="py-3 pr-3 font-semibold text-[#1F2933]">{{ c['nomor'] }}</td>
+              <td class="py-3 pr-3">
+                <span class="pill {{ 'pill-kucing' if c['jenis_hewan'] == 'Kucing' else ('pill-anjing' if c['jenis_hewan'] == 'Anjing' else 'pill-kelinci') }}">{{ c['jenis_hewan'] }}</span>
+              </td>
+              <td class="py-3 pr-3">
+                <span class="pill {{ 'pill-mint' if c['status'] == 'Kosong' else 'pill-amber' }}">{{ c['status'] }}</span>
+              </td>
+              <td class="py-3 text-right space-x-2">
+                <button type="button" onclick="editKandang({{ c['id'] }}, '{{ c['nomor']|e }}', '{{ c['jenis_hewan'] }}', '{{ c['status'] }}')" class="text-xs font-semibold text-[#4E7D71] hover:underline">Ubah</button>
+                <form method="POST" action="{{ url_for('layanan.hapus_kandang', cid=c['id']) }}" class="inline" onsubmit="return confirm('Hapus kandang {{ c['nomor'] }}?')">
+                  <button type="submit" class="text-xs font-semibold text-[#B83B3B] hover:underline">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- TAB PAKET LAYANAN -->
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-4 card-pastel p-6">
+      <h2 id="lay-judul" class="font-heading text-lg font-bold text-[#1F2933] mb-4">Tambah Paket Layanan</h2>
+      <form id="form-layanan" method="POST" action="{{ url_for('layanan.tambah_layanan') }}" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Nama Paket *</label>
+          <input id="lay-nama" type="text" name="nama" required placeholder="Contoh: Paket D – Spa" class="input-pastel">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Kategori *</label>
+            <input id="lay-kategori" type="text" name="kategori" required value="Grooming" class="input-pastel">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Harga (Rp) *</label>
+            <input id="lay-harga" type="number" name="harga" min="0" required class="input-pastel">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Deskripsi</label>
+          <textarea id="lay-deskripsi" name="deskripsi" rows="4" class="input-pastel" placeholder="Ringkasan. Layanan: item 1; item 2"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button id="lay-submit" type="submit" class="btn-sage flex-1">Simpan Paket</button>
+          <button type="button" onclick="resetLayanan()" class="btn-soft">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="lg:col-span-8 card-pastel p-6">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-[11px] uppercase text-[#66707A] border-b border-[#ECEAE4]">
+            <tr>
+              <th class="py-2.5 pr-3">ID</th>
+              <th class="py-2.5 pr-3">Nama &amp; Deskripsi</th>
+              <th class="py-2.5 pr-3">Kategori</th>
+              <th class="py-2.5 pr-3">Harga</th>
+              <th class="py-2.5 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ECEAE4]">
+            {% for s in layanan_list %}
+            <tr>
+              <td class="py-3 pr-3 text-xs text-[#66707A] tabular-nums align-top">#{{ s['id'] }}</td>
+              <td class="py-3 pr-3 align-top">
+                <p class="font-semibold text-[#1F2933]">{{ s['nama'] }}</p>
+                <p class="text-xs text-[#66707A] mt-0.5 line-clamp-2">{{ s['deskripsi'] }}</p>
+              </td>
+              <td class="py-3 pr-3 align-top"><span class="pill pill-sage">{{ s['kategori'] }}</span></td>
+              <td class="py-3 pr-3 font-semibold text-[#1F2933] tabular-nums align-top whitespace-nowrap">{{ s['harga']|rupiah }}</td>
+              <td class="py-3 text-right space-x-2 align-top whitespace-nowrap">
+                <button type="button" onclick='editLayanan({{ s["id"] }}, {{ s["nama"]|tojson }}, {{ s["kategori"]|tojson }}, {{ s["harga"] }}, {{ s["deskripsi"]|tojson }})' class="text-xs font-semibold text-[#4E7D71] hover:underline">Ubah</button>
+                <form method="POST" action="{{ url_for('layanan.hapus_layanan', sid=s['id']) }}" class="inline" onsubmit="return confirm('Hapus paket {{ s['nama'] }}?')">
+                  <button type="submit" class="text-xs font-semibold text-[#B83B3B] hover:underline">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function editLayanan(id, nama, kategori, harga, deskripsi) {
+    document.getElementById('lay-judul').textContent = 'Ubah Paket #' + id;
+    document.getElementById('form-layanan').action = '/admin/layanan/' + id + '/ubah';
+    document.getElementById('lay-nama').value = nama;
+    document.getElementById('lay-kategori').value = kategori;
+    document.getElementById('lay-harga').value = harga;
+    document.getElementById('lay-deskripsi').value = deskripsi;
+    document.getElementById('lay-submit').textContent = 'Simpan Perubahan';
+  }
+  function resetLayanan() {
+    document.getElementById('lay-judul').textContent = 'Tambah Paket Layanan';
+    document.getElementById('form-layanan').action = "{{ url_for('layanan.tambah_layanan') }}";
+    document.getElementById('form-layanan').reset();
+    document.getElementById('lay-submit').textContent = 'Simpan Paket';
+  }
+  function editKandang(id, nomor, jenis, status) {
+    document.getElementById('kan-judul').textContent = 'Ubah Kandang #' + id;
+    document.getElementById('form-kandang').action = '/admin/kandang/' + id + '/ubah';
+    document.getElementById('kan-nomor').value = nomor;
+    document.getElementById('kan-jenis').value = jenis;
+    document.getElementById('kan-status').value = status;
+    document.getElementById('kan-submit').textContent = 'Simpan Perubahan';
+  }
+  function resetKandang() {
+    document.getElementById('kan-judul').textContent = 'Tambah Kandang';
+    document.getElementById('form-kandang').action = "{{ url_for('layanan.tambah_kandang') }}";
+    document.getElementById('form-kandang').reset();
+    document.getElementById('kan-submit').textContent = 'Simpan Kandang';
+  }
+</script>
+{% endblock %}

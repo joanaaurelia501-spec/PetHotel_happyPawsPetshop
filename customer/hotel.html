@@ -1,0 +1,122 @@
+{% extends "base_customer.html" %}
+{% block title %}Booking Pet Hotel — {{ nama_toko }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <span class="pill pill-peach mb-2" style="background:#FDF1EC;color:#C0633F;">Penitipan Hewan</span>
+    <h1 class="font-heading text-2xl font-bold text-[#1F2933]">Booking Penitipan Pet Hotel</h1>
+    <p class="text-sm text-[#66707A] mt-0.5">Ajukan jadwal menginap hewan Anda. Estimasi biaya dihitung otomatis sesuai jenis &amp; berat hewan.</p>
+  </div>
+
+  <!-- Info Ketersediaan Kandang -->
+  <div class="grid grid-cols-3 gap-4 max-w-xl">
+    <div class="card-pastel p-3.5 text-center">
+      <span class="pill pill-kucing mb-1">Kucing</span>
+      <p class="font-heading text-lg font-bold tabular-nums">{{ kandang_map.get('Kucing', 0) }} kosong</p>
+    </div>
+    <div class="card-pastel p-3.5 text-center">
+      <span class="pill pill-anjing mb-1">Anjing</span>
+      <p class="font-heading text-lg font-bold tabular-nums">{{ kandang_map.get('Anjing', 0) }} kosong</p>
+    </div>
+    <div class="card-pastel p-3.5 text-center">
+      <span class="pill pill-kelinci mb-1">Kelinci</span>
+      <p class="font-heading text-lg font-bold tabular-nums">{{ kandang_map.get('Kelinci', 0) }} kosong</p>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-7 card-pastel p-6">
+      {% if not pets %}
+        <div class="p-4 rounded-xl bg-[#FEF5E4] border border-[#F6DCA9] text-sm text-[#8F580D] mb-4">
+          Tambahkan data hewan Anda terlebih dahulu di menu <a href="{{ url_for('customer.hewan_saya') }}" class="font-bold underline">Hewan Saya</a>.
+        </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('customer.pesan_hotel') }}" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Pilih Hewan *</label>
+          <select id="bh-pet" name="pet_id" required class="input-pastel">
+            {% for p in pets %}
+              <option value="{{ p['id'] }}">{{ p['nama'] }} — {{ p['jenis'] }} ({{ p['berat_kg'] }} kg)</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Tanggal Check-In *</label>
+            <input id="bh-masuk" type="date" name="tanggal_masuk" min="{{ min_tanggal }}" value="{{ default_masuk }}" required class="input-pastel">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#4B5563] mb-1">Tanggal Check-Out *</label>
+            <input id="bh-keluar" type="date" name="tanggal_keluar" min="{{ min_tanggal }}" value="{{ default_keluar }}" required class="input-pastel">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Tambahkan Paket Grooming (Opsional)</label>
+          <select id="bh-service" name="service_id" class="input-pastel">
+            <option value="">Tanpa paket grooming tambahan</option>
+            {% for s in paket_list %}
+              <option value="{{ s['id'] }}">{{ s['nama'] }} — {{ s['harga']|rupiah }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#4B5563] mb-1">Catatan Perawatan / Makanan (Opsional)</label>
+          <input type="text" name="catatan" placeholder="Contoh: Makan 2x sehari, bawa makanan sendiri" class="input-pastel">
+        </div>
+
+        <button type="submit" class="btn-sage w-full py-2.5" {{ 'disabled' if not pets }}>Kirim Permintaan Booking Pet Hotel</button>
+      </form>
+    </div>
+
+    <!-- Estimasi Biaya Live -->
+    <div id="bh-poly-box" class="lg:col-span-5 card-pastel p-6 bg-gradient-to-br from-white to-[#EAF3F0]/50">
+      <span class="pill pill-sage mb-2">Estimasi Otomatis</span>
+      <h2 class="font-heading text-base font-bold text-[#1F2933]">Rincian Biaya Penitipan</h2>
+
+      <div class="mt-4 space-y-2.5 text-sm">
+        <div class="p-3 rounded-xl bg-white border border-[#ECEAE4] space-y-1.5 text-xs">
+          <div class="flex justify-between"><span class="text-[#66707A]">Kategori Tarif</span><span id="poly-ket" class="font-semibold text-[#4E7D71]">-</span></div>
+          <div class="flex justify-between"><span class="text-[#66707A]">Perhitungan</span><span id="poly-rumus" class="font-mono text-[#1F2933]">-</span></div>
+          <div class="flex justify-between"><span class="text-[#66707A]">Durasi</span><span id="poly-lama" class="font-semibold">-</span></div>
+        </div>
+        <div class="flex justify-between pt-2">
+          <span class="text-[#4B5563]">Estimasi Menginap</span>
+          <span id="poly-inap" class="font-semibold tabular-nums">Rp 0</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[#4B5563]">Layanan Tambahan</span>
+          <span id="poly-layanan" class="font-semibold tabular-nums">Rp 0</span>
+        </div>
+        <div class="flex justify-between items-center pt-3 border-t border-[#DCE7E3]">
+          <span class="font-heading font-bold text-[#1F2933]">Estimasi Total</span>
+          <span id="poly-total" class="font-heading text-2xl font-extrabold text-[#4E7D71] tabular-nums">Rp 0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const cfg = {
+      petSelectId: 'bh-pet',
+      serviceSelectId: 'bh-service',
+      masukInputId: 'bh-masuk',
+      keluarInputId: 'bh-keluar',
+      outputContainerId: 'bh-poly-box'
+    };
+    ['bh-pet', 'bh-service', 'bh-masuk', 'bh-keluar'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', () => updatePolymorphismPreview(cfg));
+    });
+    updatePolymorphismPreview(cfg);
+  });
+</script>
+{% endblock %}

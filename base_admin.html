@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Panel Staf — {{ nama_toko }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="min-h-screen flex bg-[#FAF9F6]">
+  <!-- Mobile backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/30 z-30 hidden lg:hidden no-print"></div>
+
+  <!-- Sidebar Satu Pintu -->
+  <aside id="admin-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-68 w-[268px] shrink-0 bg-white border-r border-[#ECEAE4] flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 no-print">
+    <div class="h-16 px-5 border-b border-[#ECEAE4] flex items-center justify-between">
+      <a href="{{ url_for('auth.admin_dashboard') }}" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-[#4E7D71] text-white flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.5 0-7-2.5-7-6 0-2.2 1.8-4.5 3.6-5.7C9.7 8.6 10.8 8 12 8s2.3.6 3.4 1.3C17.2 10.5 19 12.8 19 15c0 3.5-2.5 6-7 6z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="10" cy="4.5" r="1.5" fill="currentColor"/><circle cx="14" cy="4.5" r="1.5" fill="currentColor"/></svg>
+        </span>
+        <div>
+          <span class="font-heading font-bold text-sm text-[#1F2933] block">{{ nama_toko }}</span>
+          <span class="text-[11px] text-[#4E7D71] font-semibold block">Panel {{ current_user.get_role() }}</span>
+        </div>
+      </a>
+      <button onclick="toggleSidebar()" class="lg:hidden text-[#66707A] p-1">&times;</button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
+      {% set ep = request.endpoint or '' %}
+
+      <a href="{{ url_for('auth.admin_dashboard') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition-colors {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep == 'auth.admin_dashboard' else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
+          Dashboard Utama
+        </span>
+      </a>
+
+      <div class="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-[#9AA2AC]">Operasional Online</div>
+
+      <a href="{{ url_for('pesanan.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition-colors {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep.startswith('pesanan.') else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Pesanan & Booking
+        </span>
+        {% set total_pending = (staff_badges.pesanan_menunggu + staff_badges.booking_hotel_menunggu) if staff_badges else 0 %}
+        {% if total_pending > 0 %}
+          <span class="pill pill-amber">{{ total_pending }}</span>
+        {% endif %}
+      </a>
+
+      <a href="{{ url_for('chat.admin_chat') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition-colors {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep.startswith('chat.') else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          Chat Konsultasi
+        </span>
+        {% if staff_badges and staff_badges.chat_unread > 0 %}
+          <span class="pill pill-rose">{{ staff_badges.chat_unread }}</span>
+        {% endif %}
+      </a>
+
+      <div class="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-[#9AA2AC]">Modul PBO (1 – 5)</div>
+
+      {% if current_user.get_role() == 'Admin' %}
+      <a href="{{ url_for('auth.kelola_pegawai') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition-colors {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep == 'auth.kelola_pegawai' else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Kelola Pegawai
+        </span>
+        <span class="text-[10px] font-semibold text-[#9AA2AC]">M1</span>
+      </a>
+      {% endif %}
+
+      <a href="{{ url_for('hewan.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition-colors {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep.startswith('hewan.') else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Pemilik & Hewan
+        </span>
+        <span class="text-[10px] font-semibold text-[#9AA2AC]">M2</span>
+      </a>
+
+      <a href="{{ url_for('layanan.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition-colors {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep.startswith('layanan.') else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Paket & Kandang
+        </span>
+        <span class="text-[10px] font-semibold text-[#9AA2AC]">M3</span>
+      </a>
+
+      <a href="{{ url_for('checkin.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition-colors {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep.startswith('checkin.') else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+          Check-In Penitipan
+        </span>
+        <span class="text-[10px] font-semibold text-[#9AA2AC]">M4</span>
+      </a>
+
+      <a href="{{ url_for('checkout.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition-colors {{ 'bg-[#EAF3F0] text-[#3E665C] font-semibold' if ep.startswith('checkout.') else 'text-[#4B5563] hover:bg-[#FAF9F6]' }}">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          Check-Out & Kasir
+        </span>
+        <span class="text-[10px] font-semibold text-[#9AA2AC]">M5</span>
+      </a>
+    </nav>
+
+    <div class="p-4 border-t border-[#ECEAE4] bg-[#FAF9F6]/60">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-[#1F2933] truncate">{{ current_user.get_nama() }}</p>
+          <p class="text-[11px] text-[#66707A] truncate">@{{ current_user.get_username() }} • {{ current_user.get_role() }}</p>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="text-xs font-semibold text-[#B83B3B] hover:underline shrink-0">Keluar</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-16 bg-white/80 backdrop-blur border-b border-[#ECEAE4] px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20 no-print">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg border border-[#ECEAE4] text-[#4B5563]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <h1 class="font-heading font-bold text-base sm:text-lg text-[#1F2933]">{% block page_title %}Dashboard{% endblock %}</h1>
+          <p class="text-[11px] text-[#66707A] hidden sm:block">{{ tanggal_hari_ini }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="{{ url_for('auth.landing') }}" class="text-xs font-medium text-[#66707A] hover:text-[#4E7D71]">Lihat Halaman Publik &rarr;</a>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+      {% include '_flash.html' %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
